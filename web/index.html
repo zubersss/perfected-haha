@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Magus speed test</title>
+<meta name="claude:search" content="A phone speed test for an open-world game: a small redwood canyon drawn live, then a storm with lightning, flying stone, a flood and falling swords. The player taps one button, waits about three minutes, and copies the results. Also has a 15-minute heat test. Dark forest look, landscape, full screen. Also called a graphics benchmark.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="stylesheet" href="app.css"></head>
+<body><div id="root"><canvas id="view"></canvas>
+<section id="home"><h1>Magus speed test</h1><p id="note">Loading the test canyon</p><div id="bar"><i></i></div>
+<div id="go" hidden><button id="quick">Run the speed test<small>about 3 minutes</small></button><button id="heat" class="second">Run the heat test<small>15 minutes in the worst disaster</small></button></div>
+<p id="tips" hidden>Unplug the charger, close other apps, and leave the phone alone until the results appear.</p><button id="again" class="link" hidden>Show the last results</button></section>
+<div id="hud" hidden><span id="step"></span><b id="fps"></b><button id="stop" hidden>Stop and show results</button></div>
+<section id="done" hidden><header><h2>Results</h2><button id="copy">Copy results</button><button id="back" class="second">Back</button></header><p id="copied" role="status"></p><textarea id="out" readonly spellcheck="false" aria-label="Results"></textarea></section>
+</div><script type="module" src="js/app.js"></script></body></html>

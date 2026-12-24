@@ -1,0 +1,24 @@
+{
+ "layers": [
+  "bark",
+  "ground",
+  "cliff",
+  "moss",
+  "fir",
+  "fern",
+  "boulder",
+  "sand"
+ ],
+ "color": {
+  "size": 1020,
+  "layers": 8,
+  "mips": 10,
+  "block": 6
+ },
+ "surface": {
+  "size": 1020,
+  "layers": 8,
+  "mips": 10,
+  "block": 5
+ }
+}

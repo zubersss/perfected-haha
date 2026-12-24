@@ -1,0 +1,23 @@
+// Water and sliding ground in their own thread, at fixed 60 steps a second. The picture never waits for this.
+let e, G, N = 512, timer = 0, cost = [], late = 0, storm = false, pool = [];
+const T34 = Math.tan(34 * Math.PI / 180), river = z => 11 * Math.sin(z * .028) + 4 * Math.sin(z * .07 + 1), cell = m => (m + 128) * 2;
+async function load() { const b = await (await fetch(new URL('../../lib/flow.wasm', import.meta.url))).arrayBuffer(); e = (await WebAssembly.instantiate(b, {})).instance.exports; }
+function ground(q, g) { e.init(N, .5); const o = e.origin(), P = e.stride(), s = new Float32Array(e.memory.buffer, e.solid(), P * P), l = new Float32Array(e.memory.buffer, e.loose(), P * P);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const h = q[y * N + x] / 65535 * g.range + g.min; l[o + y * P + x] = .8; s[o + y * P + x] = h - .8; } for (let i = 0; i < 60; i++) e.slide(T34 * 4, .2); }
+function step(k) {
+  const t = k / 60; e.add(0, cell(river(125)), cell(124), 10, storm ? .05 : .02);                         // the spring at the top of the canyon
+  if (storm) { if (k % 480 < 50) for (let i = -2; i < 3; i++) e.add(0, cell(river(70) + i * 9), cell(72), 26, .16); // a great wave every eight seconds
+    if (k % 40 === 0) { const a = k * 1.7, x = Math.sin(a) * 40, z = -30 + Math.cos(a * 1.3) * 60; e.add(1, cell(x), cell(z), 9, -3); e.add(1, cell(x + 9), cell(z), 8, 2.5); } } // craters and heaps of loose earth
+  for (let z = 0; z < 2; z++) e.add(0, cell(river(-126)), cell(-126 + z), 24, -.6); e.flow(1 / 60); e.slide(T34, .2); return t;
+}
+function run() { let k = 0, t0 = performance.now(), sent = 0; const loop = () => { const now = performance.now(); let n = 0;
+    while (t0 + k * 1000 / 60 <= now && n < 3) { const a = performance.now(); step(k++); if (k % 2 === 0) { e.pack(-16, 128); const b = pool.pop() || new ArrayBuffer(N * N * 4); new Uint32Array(b).set(new Uint32Array(e.memory.buffer, e.packed(), N * N)); postMessage({ type: 'heights', buf: b, step: k }, [b]); } cost.push(performance.now() - a); n++; }
+    if (t0 + k * 1000 / 60 < now - 50) { late += Math.round((now - t0) * .06 - k); t0 = now - k * 1000 / 60; } timer = setTimeout(loop, Math.max(0, t0 + k * 1000 / 60 - performance.now())); }; loop(); }
+onmessage = async ({ data: m }) => { try {
+  if (m.type === 'init') { G = m; await load(); ground(m.ground, m.g); for (let i = 0; i < (m.warm ?? 1500); i++) step(i); e.pack(-16, 128); const b = new Uint32Array(e.memory.buffer, e.packed(), N * N).slice().buffer; postMessage({ type: 'heights', buf: b, step: 0 }, [b]); postMessage({ type: 'ready', shared: typeof SharedArrayBuffer !== 'undefined' && self.crossOriginIsolated }); }
+  if (m.type === 'bench') { const out = {}; const was = N; for (const n of [256, 512]) { e.init(n, .5); e.add(0, n / 2, n / 2, n / 3, 4); e.add(1, n / 2, n / 2, n / 4, 9); const t = []; for (let i = 0; i < m.steps; i++) { const a = performance.now(); for (let j = 0; j < 4; j++) { e.flow(1 / 60); e.slide(T34, .2); e.pack(-16, 128); } t.push((performance.now() - a) / 4); } out[n] = t; } N = was; ground(G.ground, G.g); for (let i = 0; i < 300; i++) step(i); postMessage({ type: 'bench', out }); }
+  if (m.type === 'start') { storm = m.storm; cost = []; late = 0; clearTimeout(timer); run(); }
+  if (m.type === 'stop') clearTimeout(timer);
+  if (m.type === 'give') pool.push(m.buf);
+  if (m.type === 'cost') { postMessage({ type: 'cost', cost, late }); cost = []; late = 0; }
+} catch (err) { postMessage({ type: 'error', error: String(err && err.stack || err) }); } };

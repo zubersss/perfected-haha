@@ -1,0 +1,166 @@
+{
+ "vertexBytes": 177600,
+ "indexBytes": 138828,
+ "meshes": {
+  "trunk": {
+   "layer": 0,
+   "cut": false,
+   "radius": 78.508,
+   "lods": [
+    {
+     "first": 0,
+     "count": 12768,
+     "base": 0
+    },
+    {
+     "first": 12768,
+     "count": 4368,
+     "base": 2223
+    },
+    {
+     "first": 17136,
+     "count": 480,
+     "base": 3006
+    }
+   ]
+  },
+  "branch": {
+   "layer": 4,
+   "cut": true,
+   "radius": 9.78,
+   "lods": [
+    {
+     "first": 17616,
+     "count": 408,
+     "base": 3105
+    },
+    {
+     "first": 18024,
+     "count": 198,
+     "base": 3257
+    },
+    {
+     "first": 18222,
+     "count": 24,
+     "base": 3329
+    }
+   ]
+  },
+  "fern": {
+   "layer": 5,
+   "cut": true,
+   "radius": 0.951,
+   "lods": [
+    {
+     "first": 18246,
+     "count": 639,
+     "base": 3345
+    },
+    {
+     "first": 18885,
+     "count": 270,
+     "base": 3589
+    },
+    {
+     "first": 19155,
+     "count": 126,
+     "base": 3719
+    }
+   ]
+  },
+  "boulder": {
+   "layer": 6,
+   "cut": false,
+   "radius": 1.168,
+   "lods": [
+    {
+     "first": 19281,
+     "count": 2178,
+     "base": 3801
+    },
+    {
+     "first": 21459,
+     "count": 888,
+     "base": 4675
+    },
+    {
+     "first": 22347,
+     "count": 396,
+     "base": 5147
+    }
+   ]
+  },
+  "block": {
+   "layer": 3,
+   "cut": false,
+   "radius": 0.866,
+   "lods": [
+    {
+     "first": 22743,
+     "count": 324,
+     "base": 5408
+    },
+    {
+     "first": 23067,
+     "count": 36,
+     "base": 5504
+    },
+    {
+     "first": 23103,
+     "count": 36,
+     "base": 5528
+    }
+   ]
+  },
+  "sword": {
+   "layer": -1,
+   "cut": false,
+   "radius": 0.625,
+   "lods": [
+    {
+     "first": 23139,
+     "count": 384,
+     "base": 5552
+    },
+    {
+     "first": 23523,
+     "count": 240,
+     "base": 5624
+    },
+    {
+     "first": 23763,
+     "count": 192,
+     "base": 5669
+    }
+   ]
+  },
+  "chunk": {
+   "layer": 1,
+   "cut": false,
+   "radius": 1.732,
+   "lods": [
+    {
+     "first": 23955,
+     "count": 7680,
+     "base": 5705
+    },
+    {
+     "first": 31635,
+     "count": 2304,
+     "base": 6926
+    },
+    {
+     "first": 33939,
+     "count": 768,
+     "base": 7283
+    }
+   ]
+  }
+ },
+ "ground": {
+  "n": 512,
+  "cell": 0.5,
+  "min": -16,
+  "range": 128
+ }
+}
