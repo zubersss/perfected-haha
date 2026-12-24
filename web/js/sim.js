@@ -2,7 +2,7 @@
 import { Steps } from './control.js';
 import { K, BLOCKS, SWORDS, FLOATS, riverX, heightAt } from './world.js';
 export class Sim {
-  constructor(pack) { this.pack = pack; this.steps = new Steps(1000 / 60); this.flow = new Steps(1000 / 30); this.n = BLOCKS + SWORDS; this.now = new Float32Array(this.n * FLOATS); this.before = new Float32Array(this.n * FLOATS); this.errors = []; this.storm = 0; this.wait = {}; }
+  constructor(pack) { this.pack = pack; this.steps = new Steps(1000 / 30); this.flow = new Steps(1000 / 30); this.n = BLOCKS + SWORDS; this.now = new Float32Array(this.n * FLOATS); this.before = new Float32Array(this.n * FLOATS); this.errors = []; this.storm = 0; this.wait = {}; }
   worker(name) { const w = new Worker(new URL(`./workers/${name}.js`, import.meta.url), { type: 'module' }); w.onmessage = e => this.on(name, e.data, w); w.onerror = e => { this.errors.push(`${name}: ${e.message || 'worker did not start'}`); this.giveUp(name); }; return w; }
   /** Ask a worker and wait for its answer. Answers come back in order, so overlapping questions queue up. */
   ask(name, msg, type) { return new Promise(r => { (this.wait[name + type] ||= []).push(r); this[name + 'W'].postMessage(msg); }); }
