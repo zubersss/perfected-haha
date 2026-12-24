@@ -1,0 +1,11 @@
+{
+  "source": "CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu, converted to BVH by Bruce Hahne, copied at github.com/una-dinosauria/cmu-mocap",
+  "terms": "Free for use in research and commercial projects worldwide. Thanks to ask for: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+  "clips": {
+    "idle": ["113_21", "111_28"], "look around": ["77_01"], "walk": ["104_28", "104_29", "104_19", "35_01"], "slow walk": ["104_35"], "walk, turns": ["104_32", "16_17", "16_19"], "walk backwards": ["69_39"], "sidestep": ["83_33"],
+    "start running": ["104_54"], "run": ["09_01", "104_37", "35_17"], "run, turns": ["16_51", "16_53"], "stop running": ["104_56", "104_57"],
+    "jump forward": ["13_11", "91_39", "16_05"], "jump up": ["16_01", "16_03"], "running jump": ["75_01"], "drop from a ledge": ["82_02"],
+    "slopes": ["74_14", "74_16", "74_18"], "uneven ground": ["36_01", "03_01"], "stairs": ["83_27", "143_17"],
+    "sword": ["02_07", "02_08", "02_09"], "bow": ["79_86"], "both hands on a pole": ["143_28", "79_87"], "cast": ["120_03"], "scoop water": ["02_06"], "get up": ["139_18", "140_01"]
+  }
+}
