@@ -33,12 +33,13 @@ def spray(seed, spread, n=C * SS):
     for r, i in enumerate(order): x, y, a, u, t = jobs[i]; e = r / len(jobs); s.put(int(g.integers(4)), x, y, n * g.uniform(.12, .175) * (1.08 - .25 * u), a + g.normal() * .22, (.42 + .62 * e) * (.72 + .32 * u) * g.uniform(.9, 1.1), g.random() * .8 * u)
     return s
 def tree(seed, n=C * SS):
-    g = np.random.default_rng(seed); s = Sheet(n); s.stem((n * .5, n * .998), (n * .5, n * .06), n * .006, n * .001); s.c[..., :3] *= .45; rows = 30
+    g = np.random.default_rng(seed); s = Sheet(n); s.stem((n * .5, n * .998), (n * .5, n * .06), n * .006, n * .001); s.c[..., :3] *= .45; rows = 15; reach = g.uniform(.66, 1.15, (rows, 2)); lean = g.normal(0, .012, (rows, 2))  # whorls of uneven length, with air between them
     for pas in range(3):
         for j in range(rows):
-            t = 1 - (j + .5) / rows if pas < 2 else j / rows; t = np.clip(t, 0, 1); y = n * (.10 + .84 * t); L = n * (.035 + .27 * t ** .8) * g.uniform(.72, 1.12) * (1 if pas < 2 else .55); m = max(1, int(L / (n * .040)))
-            for sd in (-1, 1):
-                for k in range(-1, m): u = max(0, (k + .5) / m); x = n * .5 + sd * L * u; yy = y + n * .045 * u * t; s.put(int(g.integers(4)), x, yy, n * .085 * g.uniform(.8, 1.2), sd * (1.35 + .3 * u * t) + g.normal() * .3, (.34 + .24 * pas) * (.62 + .5 * u) * g.uniform(.88, 1.12) * (1.1 - .25 * t), g.random() * u * .7)
+            t = 1 - (j + .5) / rows; y0 = n * (.09 + .82 * t)
+            for e, sd in enumerate((-1, 1)):
+                y = y0 + n * lean[j, e]; L = n * (.03 + .33 * t ** .9) * reach[j, e] * (1 if pas < 2 else .6); m = max(1, int(L / (n * .040)))
+                for k in range(-1, m): u = max(0, (k + .5) / m); x = n * .5 + sd * L * u; yy = y + n * (.075 * u - .045 * u * u) * t; s.put(int(g.integers(4)), x, yy, n * .085 * g.uniform(.8, 1.2), sd * (1.35 + .3 * u * t) + g.normal() * .3, (.34 + .24 * pas) * (.62 + .5 * u) * g.uniform(.88, 1.12) * (1.1 - .25 * t), g.random() * u * .7)
     for k in range(4): s.put(k, n * .5, n * (.045 + .02 * k), n * .07, (k - 1.5) * .25, .95, .5)
     return s
 cells = [spray(3, .47), spray(11, .43), spray(23, .49), tree(5)]; A = np.zeros((R, R, 4), np.float32); V = np.full((R, R, 2), .5, np.float32); at = [(1, 0), (1, 1), (0, 0), (0, 1)]

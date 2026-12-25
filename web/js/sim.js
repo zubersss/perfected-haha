@@ -26,6 +26,7 @@ export class Sim {
         const sg = A[s + 3] * B[s + 3] + A[s + 4] * B[s + 4] + A[s + 5] * B[s + 5] + A[s + 6] * B[s + 6] < 0 ? -m : m, x = A[s + 3] * n + B[s + 3] * sg, y = A[s + 4] * n + B[s + 4] * sg, z = A[s + 5] * n + B[s + 5] * sg, w = A[s + 6] * n + B[s + 6] * sg, l = 1 / Math.sqrt(x * x + y * y + z * z + w * w); N[o + 4] = x * l; N[o + 5] = y * l; N[o + 6] = z * l; N[o + 7] = w * l; } }
     const H = (x, z) => heightAt(this.pack.ground, this.pack.meshes.ground, x, z), S = this.storm, lights = []; if (S) { for (let k = 0; k < 2; k++) { const p = t * 1.25 + k * .5, b = Math.floor(p), z = 36 + 26 * Math.cos(b * 1.3 + k), x = midX(z) + 20 * Math.sin(b * 2.1 + k * 3), f = Math.exp(-(p - b) * 5); lights.push({ pos: [x, H(x, z) + .6, z], r: 48, c: [420 * f, 520 * f, 800 * f] }); }
       for (let k = 0; k < 6; k++) { const z = 14 + k * 11, x = midX(z) + (k & 1 ? 12 : -12), f = .75 + .25 * Math.sin(t * 13 + k * 2) * Math.sin(t * 7.3 + k); lights.push({ pos: [x, H(x, z) + 1.2, z], r: 15, c: [46 * f, 17 * f, 4 * f] }); } }
+    else if (this.pack.meshes.crystal) { const f = .9 + .1 * Math.sin(t * 2.1) * Math.sin(t * 3.7); lights.push({ pos: this.pack.meshes.crystal, r: 5, c: [.8 * f, 2 * f, 3.2 * f] }); } // the staff's own light
     return { time: t, storm: S, alpha: this.flow.alpha(now), moving: N, movingBefore: this.before, lights, stormAt: [midX(40) + Math.sin(t * .13) * 11, 38 + Math.cos(t * .1) * 18] };
   }
 }

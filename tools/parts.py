@@ -14,7 +14,7 @@ def tangents(P, N, UV, I):
     T = T - N * (T * N).sum(1, keepdims=True); L = np.linalg.norm(T, axis=1, keepdims=True); T = np.where(L > 1e-9, T / np.maximum(L, 1e-9), [1, 0, 0]); return np.concatenate([T, np.where((np.cross(N, T) * B).sum(1, keepdims=True) < 0, -1, 1)], 1).astype(np.float32)
 def shade(P, N, tree_src, rays=40, reach=None, floor=None):
     """Open sky seen from each corner (0..1), against the model itself."""
-    from mathutils.bvhtree import BVHTree; from mathutils import Vector
+    import bpy; from mathutils.bvhtree import BVHTree; from mathutils import Vector
     V, F = tree_src; t = BVHTree.FromPolygons(V.tolist(), F.tolist()); g = np.random.default_rng(4); reach = reach or float(np.linalg.norm(V.max(0) - V.min(0))) * .35; out = np.zeros(len(P)); e = reach * .004
     k = np.arange(rays) + .5; ph = k * 2.399963; ct = np.sqrt(1 - k / rays); sn = np.sqrt(k / rays); H = np.stack([np.cos(ph) * sn, np.sin(ph) * sn, ct], 1)
     for i, (p, n) in enumerate(zip(P, N)):
@@ -170,8 +170,9 @@ def stone(name, src, height, tris, uvsize, clip=None, turn=0.):
     P, F = shape(src, turn); lo, hi = P.min(0), P.max(0); P = (P - [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]) * (height / (hi[1] - lo[1]))
     if clip:
         import trimesh; m = trimesh.Trimesh(P, F, process=False)
-        for o, n in clip: m = m.slice_plane(o, n, cap=False)
-        P, F = np.asarray(m.vertices), np.asarray(m.faces); P = P - [(P[:, 0].min() + P[:, 0].max()) / 2, P[:, 1].min(), (P[:, 2].min() + P[:, 2].max()) / 2]
+        m.merge_vertices(); m = max(m.split(only_watertight=False), key=lambda q: len(q.faces)); trimesh.repair.fill_holes(m)
+        for o, n in clip: m = m.slice_plane(o, n, cap=m.is_watertight, engine='earcut')
+        P, F = np.asarray(m.vertices), np.asarray(m.faces); P = P - [(P[:, 0].min() + P[:, 0].max()) / 2, P[:, 1].min(), (P[:, 2].min() + P[:, 2].max()) / 2]; P = P * (height / P[:, 1].max())
     N = normals(P, F); sub = simplify(P, F, 6000); lods = []
     for t in tris: p, f = simplify(P, F, t); n = norm(borrow(p, P, N) + normals(p, f) * .5); vi, uv, i = box_uv(p, f, uvsize); ao = shade(p, n, sub, 40, height * .5); q = p[vi].astype(np.float32); m = n[vi].astype(np.float32); uv = uv.astype(np.float32); lods.append((q, m, tangents(q, m, uv, i), uv, 0., ao[vi], i))
     save(name, lods)
@@ -179,7 +180,7 @@ def sheet():  # falling water, 1 x 1: leaves the lip, drops, spreads a little
     lods = []
     for nx, ny in ((14, 26), (8, 14), (4, 8)):
         b = Build()
-        for k in range(3): t = np.linspace(0, 1, ny + 1); x = np.linspace(-.5, .5, nx + 1); T, X = np.meshgrid(t, x, indexing='ij'); w = 1 + .10 * T - .06 * k; P = np.stack([X * w, 1 - T ** (1.25 - .1 * k), .035 + .05 * k + .17 * np.sqrt(T) + .05 * np.cos(X * 9 + k * 2) * (.3 + T)], 2); N = np.stack([X * .5, T * 0 + .2, T * 0 + 1], 2); g = np.arange(ny)[:, None] * (nx + 1) + np.arange(nx); b.put(P.reshape(-1, 3), N.reshape(-1, 3), np.stack([X + .5 + k, T], 2).reshape(-1, 2), 0., 1., np.stack([g, g + nx + 1, g + 1, g + 1, g + nx + 1, g + nx + 2], -1))
+        for k in range(3): t = np.linspace(0, 1, ny + 1); x = np.linspace(-.5, .5, nx + 1); T, X = np.meshgrid(t, x, indexing='ij'); w = (.62 + .55 * T ** .7) * (1 - .10 * k); P = np.stack([X * w, 1 - T ** (1.25 - .1 * k), .035 + .05 * k + .17 * np.sqrt(T) + .05 * np.cos(X * 9 + k * 2) * (.3 + T)], 2); N = np.stack([X * .5, T * 0 + .2, T * 0 + 1], 2); g = np.arange(ny)[:, None] * (nx + 1) + np.arange(nx); b.put(P.reshape(-1, 3), N.reshape(-1, 3), np.stack([X + .5 + k, T], 2).reshape(-1, 2), 0., 1., np.stack([g, g + nx + 1, g + 1, g + 1, g + nx + 1, g + nx + 2], -1))
         lods.append(b.out())
     save('fall', lods, cut=True)
 def grid():
