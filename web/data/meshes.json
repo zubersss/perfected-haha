@@ -1,17 +1,17 @@
 {
- "vertexBytes": 1237560,
- "indexBytes": 868656,
+ "vertexBytes": 2768832,
+ "indexBytes": 2239668,
  "kinds": [
   {
    "name": "trunk",
    "layer": 0,
    "group": "Solid",
    "center": [
-    0.0,
-    12.0,
-    -0.121
+    -0.324,
+    11.525,
+    -0.288
    ],
-   "radius": 12.311,
+   "radius": 12.842,
    "reach": [
     70,
     170
@@ -20,18 +20,18 @@
    "lods": [
     {
      "first": 0,
-     "count": 15360,
+     "count": 87306,
      "base": 0
     },
     {
-     "first": 15360,
-     "count": 3840,
-     "base": 2665
+     "first": 87306,
+     "count": 26184,
+     "base": 14792
     },
     {
-     "first": 19200,
-     "count": 672,
-     "base": 3358
+     "first": 113490,
+     "count": 6933,
+     "base": 19286
     }
    ]
   },
@@ -40,31 +40,31 @@
    "layer": 0,
    "group": "Solid",
    "center": [
-    0.0,
-    0.0,
-    0.0
+    -2.446,
+    11.525,
+    0.01
    ],
-   "radius": 0.76,
+   "radius": 13.526,
    "reach": [
     90,
     190
    ],
-   "count": 0,
+   "count": 1,
    "lods": [
     {
-     "first": 19872,
-     "count": 2379,
-     "base": 3493
+     "first": 120423,
+     "count": 88017,
+     "base": 20508
     },
     {
-     "first": 22251,
-     "count": 825,
-     "base": 4032
+     "first": 208440,
+     "count": 26625,
+     "base": 35434
     },
     {
-     "first": 23076,
-     "count": 249,
-     "base": 4262
+     "first": 235065,
+     "count": 7020,
+     "base": 40005
     }
    ]
   },
@@ -82,22 +82,22 @@
     45,
     110
    ],
-   "count": 1847,
+   "count": 1952,
    "lods": [
     {
-     "first": 23325,
+     "first": 242085,
      "count": 288,
-     "base": 4358
+     "base": 41243
     },
     {
-     "first": 23613,
+     "first": 242373,
      "count": 120,
-     "base": 4421
+     "base": 41306
     },
     {
-     "first": 23733,
+     "first": 242493,
      "count": 54,
-     "base": 4451
+     "base": 41336
     }
    ]
   },
@@ -118,19 +118,19 @@
    "count": 28,
    "lods": [
     {
-     "first": 23787,
+     "first": 242547,
      "count": 18672,
-     "base": 4467
+     "base": 41352
     },
     {
-     "first": 42459,
+     "first": 261219,
      "count": 7353,
-     "base": 8696
+     "base": 45581
     },
     {
-     "first": 49812,
+     "first": 268572,
      "count": 2541,
-     "base": 10623
+     "base": 47508
     }
    ]
   },
@@ -151,19 +151,19 @@
    "count": 77,
    "lods": [
     {
-     "first": 52353,
+     "first": 271113,
      "count": 9603,
-     "base": 11442
+     "base": 48327
     },
     {
-     "first": 61956,
+     "first": 280716,
      "count": 3840,
-     "base": 14292
+     "base": 51177
     },
     {
-     "first": 65796,
+     "first": 284556,
      "count": 1275,
-     "base": 15702
+     "base": 52587
     }
    ]
   },
@@ -181,22 +181,22 @@
     22,
     60
    ],
-   "count": 257,
+   "count": 277,
    "lods": [
     {
-     "first": 19872,
+     "first": 285831,
      "count": 2379,
-     "base": 3493
+     "base": 53217
     },
     {
-     "first": 22251,
+     "first": 288210,
      "count": 825,
-     "base": 4032
+     "base": 53756
     },
     {
-     "first": 23076,
+     "first": 289035,
      "count": 249,
-     "base": 4262
+     "base": 53986
     }
    ]
   },
@@ -214,22 +214,22 @@
     22,
     60
    ],
-   "count": 242,
+   "count": 236,
    "lods": [
     {
-     "first": 67071,
+     "first": 289284,
      "count": 2472,
-     "base": 16332
+     "base": 54082
     },
     {
-     "first": 69543,
+     "first": 291756,
      "count": 852,
-     "base": 17003
+     "base": 54753
     },
     {
-     "first": 70395,
+     "first": 292608,
      "count": 594,
-     "base": 17324
+     "base": 55074
     }
    ]
   },
@@ -247,22 +247,22 @@
     22,
     60
    ],
-   "count": 262,
+   "count": 248,
    "lods": [
     {
-     "first": 70989,
+     "first": 293202,
      "count": 2730,
-     "base": 17564
+     "base": 55314
     },
     {
-     "first": 73719,
+     "first": 295932,
      "count": 942,
-     "base": 18082
+     "base": 55832
     },
     {
-     "first": 74661,
+     "first": 296874,
      "count": 294,
-     "base": 18279
+     "base": 56029
     }
    ]
   },
@@ -280,22 +280,22 @@
     30,
     80
    ],
-   "count": 7,
+   "count": 5,
    "lods": [
     {
-     "first": 74955,
+     "first": 297168,
      "count": 10131,
-     "base": 18351
+     "base": 56101
     },
     {
-     "first": 85086,
+     "first": 307299,
      "count": 3378,
-     "base": 20797
+     "base": 58547
     },
     {
-     "first": 88464,
+     "first": 310677,
      "count": 984,
-     "base": 21804
+     "base": 59554
     }
    ]
   },
@@ -305,30 +305,30 @@
    "group": "Solid",
    "center": [
     0.0,
-    0.0,
-    0.0
+    0.348,
+    -0.088
    ],
-   "radius": 2.087,
+   "radius": 2.141,
    "reach": [
     35,
     90
    ],
-   "count": 4,
+   "count": 5,
    "lods": [
     {
-     "first": 89448,
+     "first": 311661,
      "count": 5484,
-     "base": 22206
+     "base": 59956
     },
     {
-     "first": 94932,
+     "first": 317145,
      "count": 1992,
-     "base": 23853
+     "base": 61603
     },
     {
-     "first": 96924,
+     "first": 319137,
      "count": 648,
-     "base": 24565
+     "base": 62315
     }
    ]
   },
@@ -349,19 +349,19 @@
    "count": 4,
    "lods": [
     {
-     "first": 97572,
+     "first": 319785,
      "count": 27000,
-     "base": 24851
+     "base": 62601
     },
     {
-     "first": 124572,
+     "first": 346785,
      "count": 9600,
-     "base": 31055
+     "base": 68805
     },
     {
-     "first": 134172,
+     "first": 356385,
      "count": 2700,
-     "base": 33515
+     "base": 71265
     }
    ]
   },
@@ -382,19 +382,19 @@
    "count": 7,
    "lods": [
     {
-     "first": 136872,
+     "first": 359085,
      "count": 6600,
-     "base": 34334
+     "base": 72084
     },
     {
-     "first": 143472,
+     "first": 365685,
      "count": 2400,
-     "base": 35860
+     "base": 73610
     },
     {
-     "first": 145872,
+     "first": 368085,
      "count": 780,
-     "base": 36494
+     "base": 74244
     }
    ]
   },
@@ -404,10 +404,10 @@
    "group": "Solid",
    "center": [
     1.184,
-    -3.158,
+    -3.131,
     83.863
    ],
-   "radius": 5.166,
+   "radius": 5.167,
    "reach": [
     60,
     140
@@ -415,19 +415,19 @@
    "count": 1,
    "lods": [
     {
-     "first": 146652,
+     "first": 368865,
      "count": 12096,
-     "base": 36753
+     "base": 74503
     },
     {
-     "first": 158748,
+     "first": 380961,
      "count": 3360,
-     "base": 38862
+     "base": 76612
     },
     {
-     "first": 162108,
+     "first": 384321,
      "count": 720,
-     "base": 39471
+     "base": 77221
     }
    ]
   },
@@ -436,31 +436,31 @@
    "layer": 17,
    "group": "Solid",
    "center": [
-    0.0,
-    0.0,
-    0.0
+    0.081,
+    0.93,
+    -0.038
    ],
-   "radius": 0.76,
+   "radius": 1.008,
    "reach": [
     25,
     80
    ],
-   "count": 0,
+   "count": 1,
    "lods": [
     {
-     "first": 19872,
-     "count": 2379,
-     "base": 3493
+     "first": 385041,
+     "count": 78000,
+     "base": 77364
     },
     {
-     "first": 22251,
-     "count": 825,
-     "base": 4032
+     "first": 463041,
+     "count": 32754,
+     "base": 93345
     },
     {
-     "first": 23076,
-     "count": 249,
-     "base": 4262
+     "first": 495795,
+     "count": 10914,
+     "base": 100896
     }
    ]
   },
@@ -481,19 +481,19 @@
    "count": 0,
    "lods": [
     {
-     "first": 19872,
+     "first": 285831,
      "count": 2379,
-     "base": 3493
+     "base": 53217
     },
     {
-     "first": 22251,
+     "first": 288210,
      "count": 825,
-     "base": 4032
+     "base": 53756
     },
     {
-     "first": 23076,
+     "first": 289035,
      "count": 249,
-     "base": 4262
+     "base": 53986
     }
    ]
   },
@@ -514,19 +514,19 @@
    "count": 1200,
    "lods": [
     {
-     "first": 162828,
+     "first": 506709,
      "count": 324,
-     "base": 39614
+     "base": 103979
     },
     {
-     "first": 163152,
+     "first": 507033,
      "count": 36,
-     "base": 39710
+     "base": 104075
     },
     {
-     "first": 163188,
+     "first": 507069,
      "count": 36,
-     "base": 39734
+     "base": 104099
     }
    ]
   },
@@ -547,19 +547,19 @@
    "count": 1000,
    "lods": [
     {
-     "first": 23325,
+     "first": 242085,
      "count": 288,
-     "base": 4358
+     "base": 41243
     },
     {
-     "first": 23613,
+     "first": 242373,
      "count": 120,
-     "base": 4421
+     "base": 41306
     },
     {
-     "first": 23733,
+     "first": 242493,
      "count": 54,
-     "base": 4451
+     "base": 41336
     }
    ]
   },
@@ -580,19 +580,19 @@
    "count": 256,
    "lods": [
     {
-     "first": 163224,
+     "first": 507105,
      "count": 27648,
-     "base": 39758
+     "base": 104123
     },
     {
-     "first": 190872,
+     "first": 534753,
      "count": 7680,
-     "base": 44243
+     "base": 108608
     },
     {
-     "first": 198552,
+     "first": 542433,
      "count": 768,
-     "base": 45464
+     "base": 109829
     }
    ]
   },
@@ -610,22 +610,22 @@
     42,
     105
    ],
-   "count": 2386,
+   "count": 2491,
    "lods": [
     {
-     "first": 199320,
+     "first": 543201,
      "count": 396,
-     "base": 45581
+     "base": 109946
     },
     {
-     "first": 199716,
+     "first": 543597,
      "count": 216,
-     "base": 45845
+     "base": 110210
     },
     {
-     "first": 199932,
+     "first": 543813,
      "count": 90,
-     "base": 45989
+     "base": 110354
     }
    ]
   },
@@ -646,19 +646,19 @@
    "count": 333,
    "lods": [
     {
-     "first": 200022,
+     "first": 543903,
      "count": 1278,
-     "base": 46049
+     "base": 110414
     },
     {
-     "first": 201300,
+     "first": 545181,
      "count": 408,
-     "base": 46661
+     "base": 111026
     },
     {
-     "first": 201708,
+     "first": 545589,
      "count": 18,
-     "base": 46905
+     "base": 111270
     }
    ]
   },
@@ -667,31 +667,31 @@
    "layer": 8,
    "group": "Cut",
    "center": [
-    0.0,
-    0.277,
-    0.0
+    0.02,
+    0.143,
+    -0.015
    ],
-   "radius": 0.975,
+   "radius": 0.867,
    "reach": [
     17,
     45
    ],
-   "count": 705,
+   "count": 698,
    "lods": [
     {
-     "first": 201726,
-     "count": 1737,
-     "base": 46917
+     "first": 545607,
+     "count": 1224,
+     "base": 111282
     },
     {
-     "first": 203463,
-     "count": 663,
-     "base": 47513
+     "first": 546831,
+     "count": 198,
+     "base": 111639
     },
     {
-     "first": 204126,
-     "count": 234,
-     "base": 47812
+     "first": 547029,
+     "count": 84,
+     "base": 111727
     }
    ]
   },
@@ -712,19 +712,19 @@
    "count": 2600,
    "lods": [
     {
-     "first": 204360,
+     "first": 547113,
      "count": 927,
-     "base": 47966
+     "base": 111769
     },
     {
-     "first": 205287,
+     "first": 548040,
      "count": 108,
-     "base": 48500
+     "base": 112303
     },
     {
-     "first": 205395,
+     "first": 548148,
      "count": 24,
-     "base": 48572
+     "base": 112375
     }
    ]
   },
@@ -742,22 +742,22 @@
     11,
     34
    ],
-   "count": 260,
+   "count": 90,
    "lods": [
     {
-     "first": 205419,
+     "first": 548172,
      "count": 1716,
-     "base": 48588
+     "base": 112391
     },
     {
-     "first": 207135,
+     "first": 549888,
      "count": 540,
-     "base": 49321
+     "base": 113124
     },
     {
-     "first": 207675,
+     "first": 550428,
      "count": 123,
-     "base": 49603
+     "base": 113406
     }
    ]
   },
@@ -775,22 +775,22 @@
     30,
     90
    ],
-   "count": 172,
+   "count": 181,
    "lods": [
     {
-     "first": 207798,
+     "first": 550551,
      "count": 54,
-     "base": 49684
+     "base": 113487
     },
     {
-     "first": 207852,
+     "first": 550605,
      "count": 24,
-     "base": 49720
+     "base": 113523
     },
     {
-     "first": 207876,
+     "first": 550629,
      "count": 12,
-     "base": 49736
+     "base": 113539
     }
    ]
   },
@@ -808,22 +808,22 @@
     35,
     100
    ],
-   "count": 353,
+   "count": 388,
    "lods": [
     {
-     "first": 207888,
+     "first": 550641,
      "count": 84,
-     "base": 49744
+     "base": 113547
     },
     {
-     "first": 207972,
+     "first": 550725,
      "count": 36,
-     "base": 49786
+     "base": 113589
     },
     {
-     "first": 208008,
+     "first": 550761,
      "count": 12,
-     "base": 49804
+     "base": 113607
     }
    ]
   },
@@ -844,19 +844,19 @@
    "count": 3,
    "lods": [
     {
-     "first": 208020,
+     "first": 550773,
      "count": 6552,
-     "base": 49810
+     "base": 113613
     },
     {
-     "first": 214572,
+     "first": 557325,
      "count": 2016,
-     "base": 51025
+     "base": 114828
     },
     {
-     "first": 216588,
+     "first": 559341,
      "count": 576,
-     "base": 51430
+     "base": 115233
     }
    ]
   },
@@ -877,19 +877,19 @@
    "count": 28,
    "lods": [
     {
-     "first": 163224,
+     "first": 507105,
      "count": 27648,
-     "base": 39758
+     "base": 104123
     },
     {
-     "first": 190872,
+     "first": 534753,
      "count": 7680,
-     "base": 44243
+     "base": 108608
     },
     {
-     "first": 198552,
+     "first": 542433,
      "count": 768,
-     "base": 45464
+     "base": 109829
     }
    ]
   }
@@ -932,6 +932,7 @@
   0.6946,
   -0.29769
  ],
+ "crystal": null,
  "falls": [
   {
    "x": -52.6,

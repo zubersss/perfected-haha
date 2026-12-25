@@ -87,7 +87,9 @@ def arms():
     keep('weapons', C, S, done, 1.); C = np.load(f'{W}/tsgout/weapons.tex.npz')['c']; look(f'{W}/shots/arms.jpg', [(z[n]['P'] * (1.2 / ARMS[n][0]) + [(k % 6 - 2.5) * .75, 0, 0], z[n]['N'], z[n]['F'], z[n]['U'], C) for k, n in enumerate(have)], sides=(0, .6), n=1100); np.savez(f'{W}/tsgout/arms.flat.npz', **{f'{n}_{k}': z[n][k] for n in have for k in 'PNFU'}); worn()
 def worn():
     """Every weapon in its place: staff in the hand; bow and sword crossed on the back; hourglass between the shoulders; sickle at the left hip, gourd at the right."""
-    m = np.load(f'{W}/tsgout/magus.posed.npz'); a = np.load(f'{W}/tsgout/arms.flat.npz'); have = [n for n in ARMS if f'{n}_P' in a]; P = m['P']; hold = m['hold']; X, Y, Z = np.eye(3); turn = lambda *q: np.linalg.multi_dot([about(ax, math.radians(d)) for ax, d in q] + [np.eye(3), np.eye(3)])
+    m = np.load(f'{W}/tsgout/magus.posed.npz'); body = lods(m['P'], m['N'], m['U'], m['F'], (1, .42, .14)); finish('magus', body, .5)
+    if not os.path.exists(f'{W}/tsgout/arms.flat.npz'): return print('no weapons yet')
+    a = np.load(f'{W}/tsgout/arms.flat.npz'); have = [n for n in ARMS if f'{n}_P' in a]; P = m['P']; hold = m['hold']; X, Y, Z = np.eye(3); turn = lambda *q: np.linalg.multi_dot([about(ax, math.radians(d)) for ax, d in q] + [np.eye(3), np.eye(3)])
     back = lambda x, y, r=.05: float(np.percentile(P[(np.abs(P[:, 0] - x) < r) & (np.abs(P[:, 1] - y) < r), 2], 97)); flank = lambda y, sd: float(np.percentile((P[:, 0] * sd)[(np.abs(P[:, 1] - y) < .06) & (np.abs(P[:, 2]) < .12) & (np.abs(P[:, 0]) < .36)], 97))
     place = {'staff': (turn((Z, -2.), (X, -2.)), None), 'bow': (turn((X, 6), (Z, 24)), [-.04, 1.10, max(back(-.12, 1.3), back(.05, .95)) + .055]), 'sword': (turn((X, 6), (Z, -33)), [.02, 1.13, max(back(.15, 1.35), back(-.1, .95)) + .025]), 'hourglass': (turn((X, 8),), [0, 1.38, back(0, 1.36) + .105]), 'sickle': (turn((Y, 90), (Z, 176)), [-flank(.98, -1) - .045, .86, -.03]), 'gourd': (turn((Y, 70), (Z, 4)), [flank(.98, 1) + .10, .90, -.05])}
     L = [[], [], []]
@@ -97,7 +99,7 @@ def worn():
         for k, q in enumerate(lods(p @ R.T + at, nn @ R.T, u, f, (1, .45, .16))): L[k].append(q)
     out = []
     for l in L: k = np.cumsum([0] + [len(q[0]) for q in l[:-1]]); out.append((*(np.concatenate([q[j] for q in l]) for j in range(3)), np.concatenate([q[3] + b for q, b in zip(l, k)])))
-    finish('arms', out, .3); T, C = (np.load(f'{W}/tsgout/{n}.tex.npz')['c'] for n in ('magus', 'weapons')); body = lods(m['P'], m['N'], m['U'], m['F'], (1, .42, .14)); finish('magus', body, .5); np.savez(f'{W}/tsgout/crystal.npz', at=crystal if 'staff' in have else hold)
+    finish('arms', out, .3); T, C = (np.load(f'{W}/tsgout/{n}.tex.npz')['c'] for n in ('magus', 'weapons')); np.savez(f'{W}/tsgout/crystal.npz', at=crystal if 'staff' in have else hold)
     o = out[0]; look(f'{W}/shots/worn.jpg', [(m['P'], m['N'], m['F'], m['U'], T), (o[0], o[1], o[3], o[2], C)], sides=(0, .8, math.pi * .8))
 def look(out, models, sides=(0, math.pi / 2, math.pi), n=560, box_=None):
     """A model under plain light from several sides. models: list of (points, directions, triangles, picture places, colour picture)."""

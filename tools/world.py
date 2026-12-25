@@ -36,7 +36,7 @@ def place():
     # redwoods with their limbs, lichen and ivy
     have = {n: os.path.exists(f'{W}/parts/{n}.npz') for n in KINDS}; near = lambda x, z: math.hypot(x - eye[0], z - eye[2])
     for i, (x, d, r, a, k) in enumerate(c.TREES):
-        z = 100 - d; k = k if have[k] else 'trunk'; ys = [float(G(x + math.cos(t) * r * 1.35, z + math.sin(t) * r * 1.35)) for t in np.linspace(0, 6.28, 9)[:-1]]; y = float(np.percentile(ys, 30)) - .12 * r; tall = max(24 * r * g.uniform(.86, 1.), min(116., near(x, z) * .56 + 9 - y)); put(k, x, y, z, yaw(a), (r, tall / 24, r), tint=g.uniform(.2, .8)); far = near(x, z) > 150; n = (56 if far else 88) if i > 1 else 60
+        z = 100 - d; k = k if have[k] else 'trunk'; ys = [float(G(x + math.cos(t) * r * 1.35, z + math.sin(t) * r * 1.35)) for t in np.linspace(0, 6.28, 9)[:-1]]; y = float(np.percentile(ys, 30)) - .12 * r; tall = max(24 * r * g.uniform(.86, 1.), min(116., near(x, z) * .56 + 9 - y)); put(k, x, y, z, yaw(a), (r, tall / 24, r), tint=0. if i < 2 else g.uniform(.35, .9)); far = near(x, z) > 150; n = (56 if far else 88) if i > 1 else 60
         first = {0: .185, 1: .18, 2: .37, 3: .36}.get(i, .34)
         for j in range(n):
             t = first + (1 - first - .015) * ((j + g.random()) / n) ** 1.12; an = j * 2.39996 + g.normal() * .3; hh = y + tall * t; rad = r * (1 - .66 * max(0, t - .1) / .9) * .82; s = (1.12 - .62 * t) * g.uniform(.72, 1.28) * (r / 3.2) ** .3 * (1.75 if far else 1.35 if near(x, z) > 80 else 1.18); pitch = g.uniform(.02, .26) - .28 * (1 - t); o = np.array([x + math.cos(an) * rad, hh, z + math.sin(an) * rad]); q = qmul(yaw(-an), (0, 0, math.sin(pitch / 2), math.cos(pitch / 2))); q = qmul(q, (math.sin(g.normal() * .11), 0, 0, 1)); q = tuple(np.array(q) / np.linalg.norm(q))
@@ -57,7 +57,7 @@ def place():
     for _ in range(4000):
         x, z = g.uniform(-126, 126, 2)
         if len(out['fir']) - n0 > 300: break
-        y = float(G(x, z)); s = nrm(x, z)[1]; rim = y > 14 or (near(x, z) > 60 and y > -8)
+        y = float(G(x, z)); s = nrm(x, z)[1]; rim = y > 14 or (near(x, z) > 60 and y > -8 and (abs(x - 1) > 24 or near(x, z) > 118))
         if s > .8 and rim and near(x, z) > 48 and M(2, x, z) < .2 and all(math.hypot(x - t[0], z - (100 - t[1])) > t[2] * 2 for t in c.TREES): put('fir', x, y - .1, z, yaw(g.random() * 6.28), g.uniform(.45, 1.5))
     # cliffs: scanned walls set along the steps
     P = np.asarray(c.CLIFF, float); L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]); s = 4.
@@ -92,15 +92,18 @@ def place():
         x, d = np.interp(s * (len(B) - 1), np.arange(len(B)), B[:, 0]), np.interp(s * (len(B) - 1), np.arange(len(B)), B[:, 1]); t = B[-1] - B[0]; t /= np.hypot(*t); nx, nd = -t[1], t[0]
         for sd in (-1, 1): r = 1.18 + g.uniform(-.12, .15); sz = g.uniform(.7, 1.25); put(('rockA', 'rockB', 'rockC')[g.integers(3)], x + nx * r * sd, -.35 - .42 * sz + g.normal() * .05 - .1 * abs(s - .5), 100 - (d + nd * r * sd), qmul(yaw(g.random() * 6.28), (g.normal() * .1, 0, g.normal() * .1, 1)), (sz * 1.2, sz * .95, sz * 1.2), moss=.95)
     # rocks named in the picture, then scattered ones
-    for x, d, s, k in [(-5.75, 14.0, 1.05, 'rockB'), (-4.6, 13.55, 1.15, 'rockC'), (-6.6, 14.9, .9, 'rockA'), (-5.2, 15.1, .8, 'rockB'), (1.6, 11.6, .5, 'rockC'), (2.2, 12.6, .55, 'rockA'), (1.9, 10.2, .6, 'rockB'), (6.2, 16.2, .9, 'rockA'), (7.4, 14.8, 1.1, 'rockC'), (6.6, 12.2, .8, 'rockB'), (-8.4, 11.4, .8, 'rockA')]: put(k, x, float(G(x, 100 - d)) + .06 * s, 100 - d, tilt(nrm(x, 100 - d), g.random() * 6.28, .6), s, moss=.35)
+    for x, d, s, k in [(-6.0, 13.3, 1.15, 'rockB'), (-7.6, 14.3, 1.1, 'rockC'), (-6.7, 14.8, .9, 'rockA'), (-5.2, 15.1, .8, 'rockB'), (1.6, 11.6, .5, 'rockC'), (2.2, 12.6, .55, 'rockA'), (1.9, 10.2, .6, 'rockB'), (6.2, 16.2, .9, 'rockA'), (7.4, 14.8, 1.1, 'rockC'), (6.6, 12.2, .8, 'rockB'), (-8.4, 11.4, .8, 'rockA')]: put(k, x, float(G(x, 100 - d)) + .24 * s, 100 - d, tilt(nrm(x, 100 - d), g.random() * 6.28, .6), s, moss=.22)
     for _ in range(9000):
         if len(out['rockA']) + len(out['rockB']) + len(out['rockC']) > 760: break
         x, z = g.uniform(-124, 124, 2); y = float(G(x, z)); d = near(x, z); wet = M(2, x, z); p = .85 if wet > .25 else (.30 if nrm(x, z)[1] < .8 else .07)
-        if d < 12 or g.random() > p or M(0, x, z) > .15 or (x * x + (z - 88.6) ** 2 < 9): continue
+        if d < 12 or g.random() > p or M(0, x, z) > .15 or ((x - c.MAGUS[0]) ** 2 + (z - 100 + c.MAGUS[1]) ** 2 < 9): continue
         s = .35 + g.random() ** 3 * (2.6 if d > 30 else 1.2); put(('rockA', 'rockB', 'rockC')[g.integers(3)], x, y + .02 * s, z, tilt(nrm(x, z), g.random() * 6.28, .7), s, moss=.25 if wet > .4 else None)
     # roots that run out from the two great trunks in front, and some over the ledges
-    for x, d, s, a, pch, k in [(-10.6, 18.6, (2.05, 1.7, 1.7), -.42, .10, 'log'), (12.4, 16.2, (2.2, 1.7, 1.8), 2.75, -.05, 'log'), (9.6, 11.2, (1.9, 1.6, 1.6), 2.5, .12, 'log'), (13.4, 12.0, (2.0, 1.6, 1.7), 2.1, .1, 'log'), (-12.8, 16.0, (1.5, 1.3, 1.3), .9, .05, 'roots'), (11.6, 14.2, (1.6, 1.4, 1.5), 2.3, 0, 'roots'), (6.0, 21.3, (1.2, 1.1, 1.1), .7, .2, 'roots'), (-4.4, 57.5, (2.6, 2., 2.4), .5, .1, 'roots'), (-10.5, 60, (2.6, 2.2, 2.4), -.4, .1, 'roots'), (12.6, 49.5, (2.2, 2., 2.2), .2, .1, 'roots'), (21, 50, (2.2, 2., 2.2), 1.2, .1, 'roots')]:
+    for x, d, s, a, pch, k in [(6.0, 21.3, (1.2, 1.1, 1.1), .7, .2, 'roots'), (-4.4, 57.5, (2.6, 2., 2.4), .5, .1, 'roots'), (-10.5, 60, (2.6, 2.2, 2.4), -.4, .1, 'roots'), (12.6, 49.5, (2.2, 2., 2.2), .2, .1, 'roots'), (21, 50, (2.2, 2., 2.2), 1.2, .1, 'roots')]:
         put(k, x, float(G(x, 100 - d)) + .28 * s[1], 100 - d, qmul(yaw(a), (0, 0, math.sin(pch / 2), math.cos(pch / 2))), s, moss=.8)
+    half = float(np.abs(load('log', 0)[0][:, 0]).max())
+    for x0, d0, x1, d1, th in [(-4.4, 15.1, -12.6, 20.6, 1.2), (-8.2, 14.2, -13.6, 18.6, .9), (3.4, 9.4, 12.6, 16.6, 1.2), (7.6, 15.6, 14., 18.8, 1.0), (7.4, 8.4, 14.4, 15.2, 1.05)]:  # tip, thick end at the tree, thickness
+        L_ = math.hypot(x1 - x0, d1 - d0); y0, y1 = float(G(x0, 100 - d0)), float(G(x1, 100 - d1)); a = math.atan2(d1 - d0, x1 - x0); s = L_ / 2 / half; put('log', (x0 + x1) / 2, (y0 + y1) / 2 + .02, 100 - (d0 + d1) / 2, qmul(yaw(a), (0, 0, math.sin(math.atan2(y1 - y0, L_) / 2), math.cos(math.atan2(y1 - y0, L_) / 2))), (s, th * (.6 + .4 * s), th * (.6 + .4 * s)), moss=.62)
     # plants: only where the ground is green, open and not a path; thick close to the camera's ground
     def plants(k, n, lo, hi, size, need, close=1., seed=1, spread=0.):
         g2 = np.random.default_rng(seed); done = 0; f = c.fbm(256, 14, 3, seed + 40)
@@ -109,18 +112,18 @@ def place():
             r = lo + (hi - lo) * g2.random() ** close; a = g2.uniform(-1.0, 1.0) if g2.random() < .82 else g2.uniform(-3.14, 3.14); x, z = eye[0] + math.sin(a) * r, eye[2] - math.cos(a) * r
             if max(abs(x), abs(z)) > 125: continue
             gr, pa = M(1, x, z), M(0, x, z); u = f[int(np.clip(z + 128, 0, 255)), int(np.clip(x + 128, 0, 255))]
-            if gr < need or pa > .12 or u < spread or (x * x + (z - 88.6) ** 2 < 1.1): continue
+            if gr < need or pa > .12 or u < spread or ((x - c.MAGUS[0]) ** 2 + (z - 100 + c.MAGUS[1]) ** 2 < 1.1): continue
             if any(math.hypot(x - t[0], z - (100 - t[1])) < t[2] * 1.12 for t in c.TREES[:10]): continue
             nn = nrm(x, z)
             if nn[1] < .62: continue
             s = size[0] + (size[1] - size[0]) * g2.random(); put(k, x, float(G(x, z)) - .03 * s, z, tilt(nn, g2.random() * 6.28, .7), s); done += 1
-    plants('grass', 2600, 5, 62, (.8, 1.5), .35, 1.25, 3); plants('fern', 560, 9, 110, (.55, 1.25), .3, 1.4, 4, .35); plants('flower', 260, 6, 26, (.8, 1.2), .4, 1.2, 5, .2)
+    plants('grass', 2600, 5, 62, (.8, 1.5), .35, 1.25, 3); plants('fern', 560, 9, 110, (.55, 1.25), .3, 1.4, 4, .35); plants('flower', 90, 6, 26, (.45, .75), .4, 1.2, 5, .2)
     for x0, d0, rx, rd, n in [(-6.7, 8.6, 1.9, 1.7, 34), (-10.5, 11.5, 3.2, 2.4, 34), (7.3, 7.6, 1.8, 1.5, 28), (9.4, 10.6, 2.8, 1.8, 26), (-5.0, 16.2, 1.6, .9, 7), (2.3, 12.4, .5, .5, 3), (11.4, 21.5, 3., 2.4, 14), (-13.4, 17., 2., 1.4, 12)]:  # the fern beds of the picture
         for _ in range(n): r, a = math.sqrt(g.random()), g.random() * 6.28; x, d = x0 + math.cos(a) * r * rx, d0 + math.sin(a) * r * rd; M(0, x, 100 - d) > .05 or G(x, 100 - d) < -3 or put('fern', x, float(G(x, 100 - d)) - .03, 100 - d, tilt(nrm(x, 100 - d), g.random() * 6.28, .7), g.uniform(.8, 1.5))
     for f in c.FALLS: put('fall', f['x'], f['foot'] - 1, 100 - f['d'], yaw(f['yaw']), (f['w'], f['top'] - f['foot'] + 1, 4. if f['top'] > 20 else 2.4))
     for j in range(16):
         for i in range(16): x, z = i * 16 - 128, j * 16 - 128; sub = h[j * 32:j * 32 + 33, i * 32:i * 32 + 33]; mid, half = float(sub.max() + sub.min()) / 2, float(sub.max() - sub.min()) / 2; big = max(16., math.hypot(11.4, half + 2) / 1.05); put('chunk', x, mid, z, (0, 0, 0, 1), (16, big, 16)); wet = m[j * 32:j * 32 + 32, i * 32:i * 32 + 32, 2].max() > .3; put('river', x, mid, z, (0, 0, 0, 1), (16, big, 16)) if wet else None
-    if have['magus']: a = c.at(0, 0, 11.4); y = float(G(0., 88.6)); put('magus', 0., y, 88.6, yaw(0.), 1., tint=.5); put('arms', 0., y, 88.6, yaw(0.), 1., tint=.5) if have['arms'] else None
+    if have['magus']: x, z = c.MAGUS[0], 100 - c.MAGUS[1]; y = float(G(x, z)) - .02; put('magus', x, y, z, yaw(-.16), 1., tint=.5); put('arms', x, y, z, yaw(-.16), 1., tint=.5) if have['arms'] else None
     sh = np.zeros((512, 512))  # how much stands on each spot: plants and rocks darken the ground around their feet for good
     for k, rad, am in (('grass', .5, .16), ('fern', .75, .34), ('flower', .4, .15), ('rockA', .55, .5), ('rockB', .6, .5), ('rockC', .55, .5), ('log', 1.2, .4), ('fir', .9, .45), ('pillar', .35, .5)):
         for r in out[k]: R_ = rad * max(r[7], r[9]) * 2 + .7; i, j = (r[0] + 128) * 2, (r[2] + 128) * 2; a, b_ = int(max(0, i - R_ - 1)), int(max(0, j - R_ - 1)); xx, yy = np.meshgrid(np.arange(a, min(512, a + int(2 * R_) + 3)), np.arange(b_, min(512, b_ + int(2 * R_) + 3))); sh[yy, xx] += am * np.clip(1 - np.hypot(xx - i, yy - j) / R_, 0, 1) if xx.size else 0
@@ -163,7 +166,7 @@ def light():
             rad = rad * A[i]; np.add.at(L0, e, rad); np.add.at(L1, e, d * rad.mean(1, keepdims=True))
         bounce = spread(np.concatenate([L0 / nr, L1 / nr], 1)); print('bounce', b, bounce[:, :3].mean(0).round(4), flush=True)
     np.savez(f'{W}/light.npz', vis=vis.astype(np.float32), col=bounce[:, :3].astype(np.float32), dir=np.clip(bounce[:, 3:] / np.maximum(bounce[:, :3].mean(1, keepdims=True), 1e-5), -1, 1).astype(np.float32))
-def crystal(R): f = f'{W}/tsgout/crystal.npz'; return [round(float(v), 3) for v in np.load(f)['at'] + R['magus'][0, :3]] if len(R['magus']) and os.path.exists(f) else None
+def crystal(R): f = f'{W}/tsgout/crystal.npz'; return [round(float(v), 3) for v in turn(R['magus'][0, 3:7], np.load(f)['at']) + R['magus'][0, :3]] if len(R['magus']) and os.path.exists(f) else None
 def pack(out):
     h, m, R = rows(); VB, IB, kinds, inst = [], [], [], []; vc = ic = 0; mesh = {}
     src = {'river': 'chunk', 'sword': 'limb' if not os.path.exists(f'{W}/parts/sword.npz') else 'sword'}

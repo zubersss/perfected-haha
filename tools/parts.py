@@ -73,8 +73,9 @@ def borrow(p, P, N):  # direction of the finest surface nearest to each corner
 def trunk(name, turn=0., grow=24.):
     """The base of the redwood comes from picture 4; above it the same outline is carried up and narrows."""
     P, F = shape(name, turn); y0, y1 = P[:, 1].min(), P[:, 1].max(); yc = y1 - (y1 - y0) * .10; import trimesh; m = trimesh.Trimesh(P, F, process=False)
-    sec = m.section(plane_origin=[0, yc, 0], plane_normal=[0, 1, 0]); loops = sorted(sec.discrete, key=len)[-1]; c = np.array([(loops[:, 0].min() + loops[:, 0].max()) / 2, 0, (loops[:, 2].min() + loops[:, 2].max()) / 2]); r0 = np.hypot(loops[:, 0] - c[0], loops[:, 2] - c[2]).mean()
-    P = (P - c - [0, y0, 0]) / r0; N = normals(P, F); yc = (yc - y0) / r0; ang = np.linspace(0, 2 * np.pi, 257); L = (loops - c) / r0; la, lr = np.arctan2(L[:, 2], L[:, 0]), np.hypot(L[:, 0], L[:, 2]); o = np.argsort(la); prof = np.interp((ang + np.pi) % (2 * np.pi) - np.pi, np.concatenate([la[o] - 2 * np.pi, la[o], la[o] + 2 * np.pi]), np.tile(lr[o], 3))
+    sec = m.section(plane_origin=[0, yc, 0], plane_normal=[0, 1, 0]); loops = max(sec.discrete, key=lambda q: np.ptp(q[:, 0])); c = np.array([(loops[:, 0].min() + loops[:, 0].max()) / 2, 0, (loops[:, 2].min() + loops[:, 2].max()) / 2]); r0 = np.hypot(loops[:, 0] - c[0], loops[:, 2] - c[2]).mean()
+    P = (P - c - [0, y0, 0]) / r0 - [0, .95, 0]; y0 += .95 * r0; rho = np.hypot(P[:, 0], P[:, 2]); t = np.clip((rho - 1.8) / 1.5, 0, 1); t = t * (0 if name == 'bridge' else 1) + (t * ((P[:, 0] > -1.) | (np.abs(P[:, 2]) > 1.9)) if name == 'bridge' else 0); P[:, 1] = np.where(P[:, 1] > 0, P[:, 1] * (1 - .92 * t * t * (3 - 2 * t)), P[:, 1]);  # the lumpy root ends lie under the ground
+    N = normals(P, F); yc = (yc - y0) / r0; ang = np.linspace(0, 2 * np.pi, 257); L = (loops - c) / r0; la, lr = np.arctan2(L[:, 2], L[:, 0]), np.hypot(L[:, 0], L[:, 2]); o = np.argsort(la); prof = np.interp((ang + np.pi) % (2 * np.pi) - np.pi, np.concatenate([la[o] - 2 * np.pi, la[o], la[o] + 2 * np.pi]), np.tile(lr[o], 3))
     print(name, 'height of base', round(yc, 2), 'widest', round(np.hypot(P[:, 0], P[:, 2]).max(), 2), 'profile', prof.min().round(2), prof.max().round(2)); lods = []; sub = simplify(P, F, 9000); keep = P[:, 1] < yc + .02
     for tri, seg, rows in ((26000, 72, 30), (8000, 36, 16), (2200, 14, 8)):
         p, f = simplify(P, F, tri); f = f[(p[f][..., 1] < yc + .03).all(1)]; used, inv = np.unique(f, return_inverse=True); p = p[used]; f = inv.reshape(-1, 3); n = borrow(p, P, N)
@@ -86,7 +87,8 @@ def trunk(name, turn=0., grow=24.):
                     if f[t, k] not in extra: extra[f[t, k]] = base + len(add); add.append(f[t, k])
                     fi[t, k] = extra[f[t, k]]
         add = np.array(add, int); p = np.concatenate([p, p[add]]); n = np.concatenate([n, n[add]]); a = np.concatenate([a, a[add] + 2 * np.pi]); v = np.concatenate([v, v[add]]); uv = np.stack([a / (2 * np.pi) * 7, v / 2.5], 1)
-        t = np.linspace(0, 1, rows + 1) ** 1.35; h = yc + (grow - yc) * t; an = np.linspace(-np.pi, np.pi, seg + 1); pr = np.interp((an + np.pi) % (2 * np.pi) , (ang + 0) , np.interp((ang - np.pi), np.concatenate([la[o] - 2 * np.pi, la[o], la[o] + 2 * np.pi]), np.tile(lr[o], 3)))
+        t = np.linspace(0, 1, rows + 1) ** 1.35; h = yc + (grow - yc) * t; h[0] -= .30  # reaches down inside the base, so no gap can open
+        an = np.linspace(-np.pi, np.pi, seg + 1); pr = np.interp((an + np.pi) % (2 * np.pi) , (ang + 0) , np.interp((ang - np.pi), np.concatenate([la[o] - 2 * np.pi, la[o], la[o] + 2 * np.pi]), np.tile(lr[o], 3)))
         rr = (1 + (pr[None] - 1) * np.exp(-3 * t)[:, None]) * (1 - .66 * t)[:, None] * (1 + .012 * np.sin(an * 9 + h[:, None] * .4)); q = np.stack([np.cos(an) * rr, np.broadcast_to(h[:, None], rr.shape), np.sin(an) * rr], 2).reshape(-1, 3); w = seg + 1; g = np.arange(rows)[:, None] * w + np.arange(seg); fc = np.stack([g, g + w, g + 1, g + 1, g + w, g + w + 1], -1).reshape(-1, 3); qn = normals(q, fc).reshape(rows + 1, w, 3); e = norm(qn[:, 0] + qn[:, -1]); qn[:, 0] = qn[:, -1] = e; qn = qn.reshape(-1, 3); quv = np.stack([np.broadcast_to(an / (2 * np.pi) * 7, rr.shape), np.broadcast_to(-h[:, None] / 2.5, rr.shape)], 2).reshape(-1, 2)
         ao = np.concatenate([shade(p.astype(np.float64), n, sub, 32, 4.), np.ones(len(q))]); PP = np.concatenate([p, q]).astype(np.float32); NN = np.concatenate([n, qn]).astype(np.float32); UU = np.concatenate([uv, quv]).astype(np.float32); II = np.concatenate([fi, fc + len(p)]); lods.append((PP, NN, tangents(PP, NN, UU, II), UU, 0., ao, II))
     save(name, lods)
@@ -133,6 +135,18 @@ def fir():
             for a in (0, 1.05, 2.1): b.card(np.array([0, -.05, 0]), UP, np.array([math.cos(a), 0, math.sin(a)]), 6.8, H * 1.02, (.5, .495, 1., .005), 1, 0, np.array([0, 1., 0]), (0., .5), (.5, 1.))
         lods.append(b.out())
     save('fir', lods, cut=True)
+FROND = [(.080, .955, .240, .105), (.305, .765, .462, .020), (.705, .900, .845, .105)]  # three fronds photographed on the fern scan's own picture
+def fern():
+    """A sword fern: a ring of arching fronds, each one the scan's own picture on a bent strip."""
+    lods = []
+    for n, sub, curl, wide in ((17, 6, .10, 1.5), (11, 3, 0., 1.75), (7, 2, 0., 2.2)):
+        g = np.random.default_rng(6); b = Build()
+        for i in range(n):
+            t = (i + .5) / n; a = i * 2.39996 + g.normal() * .15; e = math.radians(30 + 48 * t + g.normal() * 5); H = (.98 - .30 * t) * g.uniform(.85, 1.12); u = FROND[i % 3]; r = .05 * (1 - t); b.card(np.array([math.cos(a) * r, -.02, math.sin(a) * r]), np.array([math.cos(a) * math.cos(e), math.sin(e), math.sin(a) * math.cos(e)]), np.array([-math.sin(a), g.normal() * .15, math.cos(a)]), H * .19 * wide, H, u, sub, .30 + .34 * t, None, (0., .8), (.30, 1.), curl)
+        lods.append(b.out())
+    save('fern', lods, cut=True)
+def arching(P):  # a dead trunk bent into a root: leaves the tree high, comes down, dives into the soil and gets thinner
+    h = np.abs(P[:, 0]).max(); q = (1 - P[:, 0] / h) / 2; k = 1.25 - .80 * q ** 1.2; return np.stack([P[:, 0], P[:, 1] * k + h * (.30 - .52 * q ** 2.1), P[:, 2] * k + h * .07 * np.sin(q * 6)], 1)
 TUFTS = [(.205, .885, .475, .752), (.585, .868, .775, .760), (.030, .985, .195, .872), (.255, .985, .485, .885), (.580, .985, .775, .885)]  # the tufts photographed on the grass scan's own picture: u0, v at the root, u1, v at the tip
 def grass():
     lods = []
@@ -205,8 +219,8 @@ R1 = 'rock_moss_set_01_rock0'
 PARTS = dict(trunk=lambda: trunk('trunk'), bridge=lambda: trunk('bridge'), bough=bough, fir=fir, sheet=sheet, grid=grid,
   cliffA=lambda: save('cliffA', scan('coastal_cliff_02', [('coastal_cliff_02_LOD0', (0, 0, 0), 0, 1)], (.0066, .0026, .0009))), cliffB=lambda: save('cliffB', scan('namaqualand_cliff_02', [('drone_rock_02_LOD0', (0, 0, 0), 0, 1)], (.0165, .0066, .0022))),
   rockA=lambda: save('rockA', scan('rock_moss_set_01', [(R1 + '4', (0, 0, 0), 0, .5)], (.075, .026, .008))), rockB=lambda: save('rockB', scan('rock_moss_set_01', [(R1 + '2', (0, 0, 0), 0, .4)], (.075, .026, .008))), rockC=lambda: save('rockC', scan('rock_moss_set_01', [(R1 + '5', (0, 0, 0), 0, .4)], (.055, .019, .006))),
-  roots=lambda: save('roots', scan('root_cluster_01', [('root_cluster_01', (0, 0, 0), 0, 1)], (.015, .005, .0014)), open=True), log=lambda: save('log', scan('dead_tree_trunk_02', [('dead_tree_trunk_02', (0, 0, 0), 0, 1)], (.022, .008, .0026)), open=True),
-  fern=lambda: save('fern', scan('fern_02', [('fern_02_b', (0, 0, 0), 0, 1.5), ('fern_02_c', (.25, .02, .2), 2., 1.2)], (.125, .048, .017), 1., .8, False), cut=True),
+  roots=lambda: save('roots', scan('root_cluster_01', [('root_cluster_01', (0, 0, 0), 0, 1)], (.015, .005, .0014)), open=True), log=lambda: save('log', scan('dead_tree_trunk_02', [('dead_tree_trunk_02', (0, 0, 0), 0, 1)], (.022, .008, .0026), warp=arching), open=True),
+  fern=fern,
   grass=grass, block=block,
   flower=lambda: clump('flower', 'celandine_01', [f'celandine_01_{k}_LOD0' for k in 'abe'], 5, .34, (.20, .08, .035), 1.35, 1., 6, (1., .8, .4)),
   ivy=lambda: leafcards('ivy', 9, (.95, .95), (2, 2), (1.1, 2.6, .06), 4, False, .12), lichen=lambda: leafcards('lichen', 7, (.55, 1.25), (4, 1), (2.6, .15, .5), 9, True, .9),
