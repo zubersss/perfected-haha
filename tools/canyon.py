@@ -48,7 +48,7 @@ def terrain():
     for f in FALLS:  # a pool worn into the foot of each waterfall
         sx, sz = np.sin(f['yaw']), np.cos(f['yaw']); q = np.hypot((X - f['x'] - sx * f['w'] * .75), (D - f['d'] + sz * f['w'] * .75) * 1.1) - f['w'] * .85; h = np.minimum(h, f['foot'] - .9 + np.maximum(0, q) * 1.3 + 40 * st(.4, 1.6, -((X - f['x']) * sx - (D - f['d']) * sz) - .2))
     for x, d, r, *_ in TREES:  # every redwood stands on a firm mound of its own
-        q = np.hypot(X - x, D - d); i, j = int(np.clip((x + 128) * 2, 0, N - 1)), int(np.clip((228 - d) * 2, 0, N - 1)); ring = (q > r * 1.2) & (q < r * 2.6); y = np.percentile(h[ring], 72) if ring.any() else h[j, i]; w = st(r * 2.9, r * 1.6, q); h = np.where(h < y, h + (y - h) * w, h + (np.minimum(h, y + .5 * r) - h) * w)
+        q = np.hypot(X - x, D - d); i, j = int(np.clip((x + 128) * 2, 0, N - 1)), int(np.clip((228 - d) * 2, 0, N - 1)); ring = (q > r * 1.2) & (q < r * 2.6); y = np.percentile(h[ring], 72) if ring.any() else h[j, i]; w = st(r * 3.0, r * 2.0, q); h = np.where(h < y, h + (y - h) * w, h + (np.minimum(h, y + .5 * r) - h) * w)
     pd, _, _ = line(PATH, X, D); path = st(1.55, .75, pd + n2 * .26 + n3 * .14 - .75 * st(17, 11, np.hypot(X, D))); over = path; path = path * (h > -9); flat = gaussian_filter(np.where(near > .02, np.maximum(h, whole - .35), h), 2); h = h * (1 - .7 * path * near) + (flat - .05) * .7 * path * near
     gy, gxx = np.gradient(h, CELL); slope = np.hypot(gy, gxx); rd, _, rv = line(RIVER, X, D); wet = st(6, 1.5, rd - rv[..., 1]) * (h < rv[..., 0] + 2.2)
     for f in FALLS: wet = np.maximum(wet, st(13, 4, np.hypot(X - f['x'], D - f['d'] + 4)))
@@ -61,12 +61,12 @@ class Ground:
 def quat(yaw, pitch=0., roll=0.):
     cy, sy, cp, sp, cr, sr = [f(a / 2) for a in (yaw, pitch, roll) for f in (np.cos, np.sin)]; return (cy * sp * cr + sy * cp * sr, sy * cp * cr - cy * sp * sr, cy * cp * sr - sy * sp * cr, cy * cp * cr + sy * sp * sr)
 # Redwoods: x, depth, trunk radius, turn, mesh. The first eight are the ones in the picture.
-TREES = [(-17.6, 22.5, 3.45, 0.6, 'trunk'), (17.2, 19.6, 3.25, 2.4, 'trunk'), (-16.8, 70, 3.4, 0., 'trunk'), (16.7, 55, 3.3, 0., 'bridge'), (-8.8, 127, 2.9, 1.9, 'trunk'), (19, 125, 2.75, 3.9, 'trunk'), (-44, 88, 3.6, 5.1, 'trunk'), (45, 112, 2.9, .9, 'trunk'), (50.5, 90, 3.4, 2.9, 'trunk'), (-61, 165, 2.6, 4., 'trunk'),
+TREES = [(-17.6, 22.5, 3.45, 0., 'trunk'), (17.2, 19.6, 3.25, 2.4, 'trunk'), (-16.8, 70, 3.4, 0., 'trunk'), (16.7, 55, 3.3, 0., 'bridge'), (-8.8, 127, 2.9, 1.9, 'trunk'), (19, 125, 2.75, 3.9, 'trunk'), (-44, 88, 3.6, 5.1, 'trunk'), (45, 112, 2.9, .9, 'trunk'), (50.5, 90, 3.4, 2.9, 'trunk'), (-61, 165, 2.6, 4., 'trunk'),
   (-27, 172, 2.6, 1., 'trunk'), (-5, 190, 2.5, 2., 'trunk'), (27, 196, 2.7, 3., 'trunk'), (43, 168, 2.8, 4.5, 'trunk'), (62, 140, 3, 5.5, 'trunk'), (-40, 197, 2.8, .4, 'trunk'), (-82, 150, 3, 1.4, 'trunk'), (76, 108, 3.1, 2.2, 'trunk'), (-72, 66, 3.1, 3.3, 'trunk'), (4, 160, 2.2, 5., 'trunk'), (60, 188, 2.8, .2, 'trunk'), (-14, 215, 2.8, 2., 'trunk'), (14, 220, 2.6, 1., 'trunk'),
-  (44, 34, 3.2, 1.2, 'trunk'), (38, 6, 3, 4.2, 'trunk'), (64, 62, 3., 5., 'trunk'), (72, 26, 3.3, 3., 'trunk'), (-40, 44, 3.1, 2.6, 'trunk'), (-42, 6, 3.2, 1.1, 'trunk'), (96, 60, 3, 0., 'trunk'), (-100, 100, 3, 0., 'trunk'), (100, 150, 3, 1., 'trunk'), (29.4, 35.5, 3.0, 1.3, 'trunk'), (36.5, 44, 3.3, 2.2, 'trunk')]
+  (44, 34, 3.2, 1.2, 'trunk'), (38, 6, 3, 4.2, 'trunk'), (64, 62, 3., 5., 'trunk'), (72, 26, 3.3, 3., 'trunk'), (-40, 44, 3.1, 2.6, 'trunk'), (-42, 6, 3.2, 1.1, 'trunk'), (96, 60, 3, 0., 'trunk'), (-100, 100, 3, 0., 'trunk'), (100, 150, 3, 1., 'trunk'), (29.4, 35.5, 3.0, 1.3, 'trunk'), (36.5, 44, 3.3, 2.2, 'trunk'), (74, 142, 3.1, .4, 'trunk'), (88, 168, 3.0, 1.9, 'trunk')]
 # Small firs: x, depth, height
 MAGUS = (-2.5, 11.4)  # x, depth
-GAPS = [(-1.2, 87.5, 4.2, 4.2), (13, 74, 4.5, 4), (17, 47, 5, 7), (-15, 32, 5, 7)]  # sunlit places on the ground: x, z, half width, half depth
+GAPS = [(-1.2, 87.5, 4.2, 4.2), (13, 74, 4.5, 4), (17, 47, 5, 7), (-15, 32, 5, 7), (8, 50.5, 8, 3), (-25, 36, 9, 4)]  # sunlit places on the ground: x, z, half width, half depth
 FIRS = [(-17.4, 31, 8.0), (19.9, 32.5, 7.4), (17.3, 41, 2.6), (22.6, 47, 3.4), (-33.5, 76, 9.6), (-1.6, 101, 6.5), (1.4, 104, 4.2), (32.8, 79, 8.4), (36.6, 86, 9.6), (41.5, 80, 7), (29.6, 84, 6), (45.5, 76, 9.5), (55, 72, 9), (39, 98, 9), (-61, 134, 9), (-55, 142, 8), (-40, 143, 7), (-36, 146, 10), (-30, 148, 8), (-20, 154, 9), (-12, 163, 8), (-66, 120, 9), (-73, 112, 10), (12, 186, 8), (2, 182, 9), (-28, 34, 6), (-26, 78, 5), (-52, 78, 7), (8, 118, 6), (30, 112, 8), (24.5, 66, 3.5), (-21, 100, 6)]
 ARCHES = [(15.6, 32, 4.9, -.12), (-36.6, 107, 7.4, .16), (-40.6, 106.4, 7.2, .16), (-12.6, 88, 8.6, .3)]  # x, depth, height, turn
 PILLARS = [(-23.7, 54, 4.4, .3, .1), (-6.9, 67, 5.4, .6, .06), (9.3, 61, 2.6, 1., 0), (8.35, 25, 1.35, .3, .03), (9.35, 24.6, 2.05, .9, .08), (-30, 92, 3, 0, 0), (6.4, 28.5, .8, 1.5, .2)]

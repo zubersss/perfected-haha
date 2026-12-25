@@ -78,6 +78,15 @@ def posed():
 # ---- the six weapons: height, triangles, share of the picture, extra metal, own light
 SILVER = lambda c, mx, sat: np.clip((.22 - sat) * 9, 0, 1) * np.clip((mx - .28) * 5, 0, 1); BLUE = lambda c, mx, sat: (c[:, 2] > c[:, 0] * 1.25) & (mx > .42)
 ARMS = dict(staff=(1.78, 3400, 1.5, None, BLUE), bow=(1.42, 1900, 1.1, None, None), sword=(1.06, 1700, 1.2, None, None), sickle=(.50, 1300, 1.3, SILVER, None), gourd=(.27, 1500, 1.5, None, None), hourglass=(.25, 2600, 1.7, None, None))
+THICK = dict(staff=[(0, 1.)], bow=[(0, .95)], sword=[(0, .8), (.20, .9), (.24, .42), (.33, .42), (.40, .46), (1, .40)], sickle=[(0, .16), (.50, .16), (.60, .95), (1, .9)])  # how round it is, from the top (0) to the bottom (1)
+def outline(name, cells=560):
+    """Long thin things: the outline in the user's picture, given thickness. Round where the picture shows a rod, flat where it shows a blade."""
+    from scipy.ndimage import distance_transform_edt, maximum_filter, gaussian_filter, zoom; from skimage import measure; a = picture(name)[..., 3]; x0, x1, y0, y1 = box(a); a = np.pad(a[y0:y1, x0:x1], 12); k = cells / (y1 - y0); a = zoom(gaussian_filter(a, .35 / k), k, order=1); m = a > .5; d = distance_transform_edt(m); out = distance_transform_edt(~m); w = np.median(d[d > d.max() * .3]); r = np.hypot(*np.mgrid[-14:15, -14:15]); R = d.copy()
+    for q in (3, 6, 10, 14): R = np.maximum(R, np.where(maximum_filter(d, footprint=r <= q) >= q * .8, maximum_filter(d, footprint=r <= q), 0))
+    R = np.maximum(gaussian_filter(R, 2.5), 1.); t = np.linspace(0, 1, a.shape[0]); f = np.interp(t, *zip(*THICK[name]))[:, None]; z = f * R * np.sqrt(np.clip(1 - (1 - np.clip(d / R, 0, 1)) ** 2, 0, 1)); n = int(np.ceil(z.max())) + 3; zz = np.arange(-n, n + 1); F = np.where(m[..., None], np.abs(zz) - z[..., None], np.hypot(zz, out[..., None])); F = gaussian_filter(F.astype(np.float32), .6)
+    v, t_, _, _ = measure.marching_cubes(F, 0., method='lewiner'); P = np.stack([v[:, 1], -v[:, 0], v[:, 2] - n], 1); np.savez(f'{W}/tsgout/{name}.mesh.npz', v=P.astype(np.float32), f=t_.astype(np.int32)); print(name, 'outline', a.shape, 'thickness', round(float(z.max()) * 2 / cells, 3), 'triangles', len(t_))
+def outlines():
+    for n in THICK: outline(n)
 def arms():
     have = [n for n in ARMS if os.path.exists(f'{W}/tsgout/{n}.mesh.npz')]; raw = {}
     for n in have:
@@ -91,7 +100,7 @@ def worn():
     if not os.path.exists(f'{W}/tsgout/arms.flat.npz'): return print('no weapons yet')
     a = np.load(f'{W}/tsgout/arms.flat.npz'); have = [n for n in ARMS if f'{n}_P' in a]; P = m['P']; hold = m['hold']; X, Y, Z = np.eye(3); turn = lambda *q: np.linalg.multi_dot([about(ax, math.radians(d)) for ax, d in q] + [np.eye(3), np.eye(3)])
     back = lambda x, y, r=.05: float(np.percentile(P[(np.abs(P[:, 0] - x) < r) & (np.abs(P[:, 1] - y) < r), 2], 97)); flank = lambda y, sd: float(np.percentile((P[:, 0] * sd)[(np.abs(P[:, 1] - y) < .06) & (np.abs(P[:, 2]) < .12) & (np.abs(P[:, 0]) < .36)], 97))
-    place = {'staff': (turn((Z, -2.), (X, -2.)), None), 'bow': (turn((X, 6), (Z, 24)), [-.04, 1.10, max(back(-.12, 1.3), back(.05, .95)) + .055]), 'sword': (turn((X, 6), (Z, -33)), [.02, 1.13, max(back(.15, 1.35), back(-.1, .95)) + .025]), 'hourglass': (turn((X, 8),), [0, 1.38, back(0, 1.36) + .105]), 'sickle': (turn((Y, 90), (Z, 176)), [-flank(.98, -1) - .045, .86, -.03]), 'gourd': (turn((Y, 70), (Z, 4)), [flank(.98, 1) + .10, .90, -.05])}
+    place = {'staff': (turn((Z, -2.), (X, -2.)), None), 'bow': (turn((X, 6), (Z, 24)), [-.04, 1.10, max(back(-.12, 1.3), back(.05, .95)) + .055]), 'sword': (turn((X, 6), (Z, -33)), [.02, 1.13, max(back(.15, 1.35), back(-.1, .95)) + .025]), 'hourglass': (turn((X, 8),), [0, 1.38, back(0, 1.36) + .105]), 'sickle': (turn((Y, 90), (Z, 176)), [-flank(.98, -1) - .005, .86, -.03]), 'gourd': (turn((Y, 70), (Z, 4)), [flank(.98, 1) + .10, .90, -.05])}
     L = [[], [], []]
     for n in have:
         p, nn, f, u = (a[f'{n}_{k}'] for k in 'PNFU'); R, at = place[n]
@@ -111,4 +120,4 @@ def look(out, models, sides=(0, math.pi / 2, math.pi), n=560, box_=None):
         l = norm((-f * .7 + y * .6 + x * .45)[None])[0]; q[ir] = np.clip(col ** 2.2 * (.55 + 1.1 * np.clip(nn @ l, 0, 1))[:, None], 0, 1) ** (1 / 2.2); ims.append(q.reshape(n, n, 3))
     Image.fromarray((np.concatenate(ims, 1) * 255).astype(np.uint8)).save(out, quality=90)
 if __name__ == '__main__':
-    for w in sys.argv[2:]: dict(magus=magus, pose=posed, arms=arms, worn=worn)[w]()
+    for w in sys.argv[2:]: dict(magus=magus, pose=posed, outlines=outlines, arms=arms, worn=worn)[w]()

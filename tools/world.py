@@ -3,7 +3,7 @@ place -> work/world.npz (instances). light -> work/light.npz (sky and bounced li
 import sys, os, json, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import numpy as np; import canyon as c
 W = os.path.abspath(sys.argv[1])
 # name: picture layer, group, reach of the full and the simplified model (m), moss (0..1), sway kind
-KINDS = {'trunk': ('bark', 'Solid', (70, 170), .75), 'bridge': ('bark', 'Solid', (90, 190), .9), 'limb': ('bark', 'Solid', (45, 110), .35), 'cliffA': ('cliffA', 'Solid', (110, 220), .22), 'cliffB': ('cliffB', 'Solid', (45, 110), .42),
+KINDS = {'trunk': ('bark', 'Solid', (48, 130), .75), 'bridge': ('bark', 'Solid', (72, 160), .9), 'limb': ('bark', 'Solid', (45, 110), .35), 'cliffA': ('cliffA', 'Solid', (110, 220), .22), 'cliffB': ('cliffB', 'Solid', (45, 110), .42),
   'rockA': ('rock', 'Solid', (22, 60), .55), 'rockB': ('rock', 'Solid', (22, 60), .55), 'rockC': ('rock', 'Solid', (22, 60), .55), 'roots': ('root', 'Solid', (30, 80), .55), 'log': ('root', 'Solid', (35, 90), .6), 'arch': ('stone', 'Solid', (60, 140), .6), 'pillar': ('stone', 'Solid', (40, 90), .6), 'deck': ('path', 'Solid', (60, 140), .40),
   'magus': ('magus', 'Solid', (25, 80), 0.), 'arms': ('weapons', 'Solid', (25, 80), 0.), 'block': ('stone', 'Solid', (40, 120), .3), 'sword': ('weapons', 'Solid', (30, 100), 0.), 'chunk': ('ground', 'Ground', (12, 90), 0.),
   'bough': ('fir', 'Cut', (42, 105), 0.), 'fir': ('fir', 'Cut', (45, 120), 0.), 'fern': ('fern', 'Cut', (17, 45), 0.), 'grass': ('grass', 'Cut', (10, 34), 0.), 'flower': ('flower', 'Cut', (11, 34), 0.), 'ivy': ('ivy', 'Cut', (30, 90), 0.), 'lichen': ('lichen', 'Cut', (35, 100), 0.), 'fall': ('water', 'Glass', (90, 160), 0.), 'river': ('water', 'Glass', (34, 100), 0.)}
@@ -59,13 +59,21 @@ def place():
         if len(out['fir']) - n0 > 300: break
         y = float(G(x, z)); s = nrm(x, z)[1]; rim = y > 14 or (near(x, z) > 60 and y > -8 and (abs(x - 1) > 24 or near(x, z) > 118))
         if s > .8 and rim and near(x, z) > 48 and M(2, x, z) < .2 and all(math.hypot(x - t[0], z - (100 - t[1])) > t[2] * 2 for t in c.TREES): put('fir', x, y - .1, z, yaw(g.random() * 6.28), g.uniform(.45, 1.5))
-    # cliffs: scanned walls set along the steps
+    # cliffs: scanned walls set along the steps; a piece that would stand in front of a waterfall, seen from the first view, is moved back into the hill
+    gc = np.random.default_rng(31); import trimesh; seen = np.array([[f['x'] + math.cos(f['yaw']) * f['w'] * u, f['foot'] + (f['top'] - f['foot']) * v, 100 - f['d'] - math.sin(f['yaw']) * f['w'] * u] for f in c.FALLS for u in (-.3, 0, .3) for v in (.3, .5, .7, .88)]); eye = np.array(c.EYE['pos'])
+    def hides(k, pos, rot, sc):
+        P, I = load(k, 2); m_ = trimesh.Trimesh(turn(np.asarray(rot, float), P * sc) + pos, I, process=False); d_ = seen - eye; l_ = np.linalg.norm(d_, axis=1); hit, ray, _ = m_.ray.intersects_location(np.repeat(eye[None], len(d_), 0), d_ / l_[:, None], multiple_hits=False); return bool(len(hit)) and bool((np.linalg.norm(hit - eye, axis=1) < l_[ray] - .3).any())
     P = np.asarray(c.CLIFF, float); L = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T))]); s = 4.
     while s < L[-1]:
-        x, d, H = [float(np.interp(s, L, P[:, k])) for k in range(3)]; e = 2.; xa, da = [float(np.interp(s + e, L, P[:, k]) - np.interp(s - e, L, P[:, k])) for k in range(2)]; l = math.hypot(xa, da); tx, tz = xa / l, -da / l; nx, nz = -tz, tx; foot = float(G(x + nx * 5, 100 - d + nz * 5)); hgt = max(H, 6.) ; big = hgt > 17; k = 'cliffA' if big or g.random() < .45 else 'cliffB'; w0, h0 = (40.9, 10.04) if k == 'cliffA' else (20.2, 7.2)
+        x, d, H = [float(np.interp(s, L, P[:, k])) for k in range(3)]; e = 2.; xa, da = [float(np.interp(s + e, L, P[:, k]) - np.interp(s - e, L, P[:, k])) for k in range(2)]; l = math.hypot(xa, da); tx, tz = xa / l, -da / l; nx, nz = -tz, tx; foot = float(G(x + nx * 5, 100 - d + nz * 5)); hgt = max(H, 6.) ; big = hgt > 17; k = 'cliffA' if big or gc.random() < .45 else 'cliffB'; w0, h0 = (40.9, 10.04) if k == 'cliffA' else (20.2, 7.2)
         rows = 2 if hgt > 22 else 1; ww = 34 if big else (22 if k == 'cliffA' else 17)
         for j in range(rows):
-            hh = hgt / rows * 1.22; yc = foot + hgt * (j + .5) / rows; fl = -1 if g.random() < .5 else 1; push = (.6 - 1.5 * j + g.normal() * .4); put(k, x + nx * push, yc - .2, 100 - d + nz * push, frame(np.array([tx, 0, tz]), np.array([0, 1., 0]), np.array([nx, 0, nz])), (ww / w0 * g.uniform(.95, 1.15), hh / h0, ww / w0 * g.uniform(1., 1.35)), tint=g.uniform(.3, .7))
+            hh = hgt / rows * 1.22; yc = foot + hgt * (j + .5) / rows; push = (.6 - 1.5 * j + gc.normal() * .4); fr = frame(np.array([tx, 0, tz]), np.array([0, 1., 0]), np.array([nx, 0, nz])); sc = (ww / w0 * gc.uniform(.95, 1.15), hh / h0, ww / w0 * gc.uniform(1., 1.35)); at = lambda p: (x + nx * p, yc - .2, 100 - d + nz * p)
+            for _ in range(12):
+                if not hides(k, np.array(at(push)), fr, sc): break
+                push -= .8
+            else: continue
+            put(k, *at(push), fr, sc, tint=gc.uniform(.3, .7))
         s += ww * .55
     # ledges of the ravine and the front chasm
     def ledge(line, w, y0, step, size, k='cliffB', skip=None, ease=0.):
@@ -102,8 +110,8 @@ def place():
     for x, d, s, a, pch, k in [(6.0, 21.3, (1.2, 1.1, 1.1), .7, .2, 'roots'), (-4.4, 57.5, (2.6, 2., 2.4), .5, .1, 'roots'), (-10.5, 60, (2.6, 2.2, 2.4), -.4, .1, 'roots'), (12.6, 49.5, (2.2, 2., 2.2), .2, .1, 'roots'), (21, 50, (2.2, 2., 2.2), 1.2, .1, 'roots')]:
         put(k, x, float(G(x, 100 - d)) + .28 * s[1], 100 - d, qmul(yaw(a), (0, 0, math.sin(pch / 2), math.cos(pch / 2))), s, moss=.8)
     half = float(np.abs(load('log', 0)[0][:, 0]).max())
-    for x0, d0, x1, d1, th in [(-4.4, 15.1, -12.6, 20.6, 1.2), (-8.2, 14.2, -13.6, 18.6, .9), (3.4, 9.4, 12.6, 16.6, 1.2), (7.6, 15.6, 14., 18.8, 1.0), (7.4, 8.4, 14.4, 15.2, 1.05)]:  # tip, thick end at the tree, thickness
-        L_ = math.hypot(x1 - x0, d1 - d0); y0, y1 = float(G(x0, 100 - d0)), float(G(x1, 100 - d1)); a = math.atan2(d1 - d0, x1 - x0); s = L_ / 2 / half; put('log', (x0 + x1) / 2, (y0 + y1) / 2 + .02, 100 - (d0 + d1) / 2, qmul(yaw(a), (0, 0, math.sin(math.atan2(y1 - y0, L_) / 2), math.cos(math.atan2(y1 - y0, L_) / 2))), (s, th * (.6 + .4 * s), th * (.6 + .4 * s)), moss=.62)
+    for x0, d0, x1, d1, th in [(-4.4, 15.1, -14.4, 21.6, 1.15), (-8.6, 14.0, -15.2, 19.6, .85), (3.4, 9.4, 14.0, 17.4, 1.2), (7.6, 15.6, 15., 19.2, 1.0), (7.4, 8.4, 15.4, 16.2, 1.05)]:  # tip, thick end at the tree, thickness
+        L_ = math.hypot(x1 - x0, d1 - d0); y0, y1 = float(G(x0, 100 - d0)), float(G(x1, 100 - d1)) - .7; a = math.atan2(d1 - d0, x1 - x0); s = L_ / 2 / half; put('log', (x0 + x1) / 2, (y0 + y1) / 2 + .02, 100 - (d0 + d1) / 2, qmul(yaw(a), (0, 0, math.sin(math.atan2(y1 - y0, L_) / 2), math.cos(math.atan2(y1 - y0, L_) / 2))), (s, th * (.6 + .4 * s), th * (.6 + .4 * s)), moss=.62)
     # plants: only where the ground is green, open and not a path; thick close to the camera's ground
     def plants(k, n, lo, hi, size, need, close=1., seed=1, spread=0.):
         g2 = np.random.default_rng(seed); done = 0; f = c.fbm(256, 14, 3, seed + 40)

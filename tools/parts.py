@@ -74,11 +74,11 @@ def trunk(name, turn=0., grow=24.):
     """The base of the redwood comes from picture 4; above it the same outline is carried up and narrows."""
     P, F = shape(name, turn); y0, y1 = P[:, 1].min(), P[:, 1].max(); yc = y1 - (y1 - y0) * .10; import trimesh; m = trimesh.Trimesh(P, F, process=False)
     sec = m.section(plane_origin=[0, yc, 0], plane_normal=[0, 1, 0]); loops = max(sec.discrete, key=lambda q: np.ptp(q[:, 0])); c = np.array([(loops[:, 0].min() + loops[:, 0].max()) / 2, 0, (loops[:, 2].min() + loops[:, 2].max()) / 2]); r0 = np.hypot(loops[:, 0] - c[0], loops[:, 2] - c[2]).mean()
-    P = (P - c - [0, y0, 0]) / r0 - [0, .95, 0]; y0 += .95 * r0; rho = np.hypot(P[:, 0], P[:, 2]); t = np.clip((rho - 1.8) / 1.5, 0, 1); t = t * (0 if name == 'bridge' else 1) + (t * ((P[:, 0] > -1.) | (np.abs(P[:, 2]) > 1.9)) if name == 'bridge' else 0); P[:, 1] = np.where(P[:, 1] > 0, P[:, 1] * (1 - .92 * t * t * (3 - 2 * t)), P[:, 1]);  # the lumpy root ends lie under the ground
+    P = (P - c - [0, y0, 0]) / r0 - [0, .95, 0]; y0 += .95 * r0; rho = np.hypot(P[:, 0], P[:, 2]); t = np.clip((rho - 1.35) / 1.35, 0, 1); t = t * (0 if name == 'bridge' else 1) + (t * ((P[:, 0] > -1.) | (np.abs(P[:, 2]) > 1.9)) if name == 'bridge' else 0); P[:, 1] = np.where(P[:, 1] > 0, P[:, 1] * (1 - .92 * t * t * (3 - 2 * t)), P[:, 1]); P[:, 1] -= 0 if name == 'bridge' else .55 * np.clip((rho - 1.8) / 1.5, 0, 1) ** 2;  # the lumpy root ends lie under the ground and dive into it
     N = normals(P, F); yc = (yc - y0) / r0; ang = np.linspace(0, 2 * np.pi, 257); L = (loops - c) / r0; la, lr = np.arctan2(L[:, 2], L[:, 0]), np.hypot(L[:, 0], L[:, 2]); o = np.argsort(la); prof = np.interp((ang + np.pi) % (2 * np.pi) - np.pi, np.concatenate([la[o] - 2 * np.pi, la[o], la[o] + 2 * np.pi]), np.tile(lr[o], 3))
     print(name, 'height of base', round(yc, 2), 'widest', round(np.hypot(P[:, 0], P[:, 2]).max(), 2), 'profile', prof.min().round(2), prof.max().round(2)); lods = []; sub = simplify(P, F, 9000); keep = P[:, 1] < yc + .02
-    for tri, seg, rows in ((26000, 72, 30), (8000, 36, 16), (2200, 14, 8)):
-        p, f = simplify(P, F, tri); f = f[(p[f][..., 1] < yc + .03).all(1)]; used, inv = np.unique(f, return_inverse=True); p = p[used]; f = inv.reshape(-1, 3); n = borrow(p, P, N)
+    for tri, seg, rows in ((17000, 64, 26), (6000, 32, 14), (1900, 14, 8)):
+        p, f = simplify(P, F, tri); inside = (p[f][..., 1] < yc + .03).all(1); low = min(p[f][~inside][..., 1].min(), yc) if (~inside).any() else yc; f = f[inside]; used, inv = np.unique(f, return_inverse=True); p = p[used]; f = inv.reshape(-1, 3); n = borrow(p, P, N)
         a = np.arctan2(p[:, 2], p[:, 0]); r = np.hypot(p[:, 0], p[:, 2]); v = -(p[:, 1] - .8 * np.maximum(r - 1, 0)) ; # cut triangles that cross the back seam so the bark does not smear
         ta = a[f]; cross = (ta.max(1) - ta.min(1)) > np.pi; base = len(p); fi = f.copy(); extra = {}; add = []
         for t in np.where(cross)[0]:
@@ -87,7 +87,7 @@ def trunk(name, turn=0., grow=24.):
                     if f[t, k] not in extra: extra[f[t, k]] = base + len(add); add.append(f[t, k])
                     fi[t, k] = extra[f[t, k]]
         add = np.array(add, int); p = np.concatenate([p, p[add]]); n = np.concatenate([n, n[add]]); a = np.concatenate([a, a[add] + 2 * np.pi]); v = np.concatenate([v, v[add]]); uv = np.stack([a / (2 * np.pi) * 7, v / 2.5], 1)
-        t = np.linspace(0, 1, rows + 1) ** 1.35; h = yc + (grow - yc) * t; h[0] -= .30  # reaches down inside the base, so no gap can open
+        t = np.linspace(0, 1, rows + 1) ** 1.35; h = yc + (grow - yc) * t; h[0] = low - .06  # reaches down inside the base as far as its lowest missing triangle, so no gap can open
         an = np.linspace(-np.pi, np.pi, seg + 1); pr = np.interp((an + np.pi) % (2 * np.pi) , (ang + 0) , np.interp((ang - np.pi), np.concatenate([la[o] - 2 * np.pi, la[o], la[o] + 2 * np.pi]), np.tile(lr[o], 3)))
         rr = (1 + (pr[None] - 1) * np.exp(-3 * t)[:, None]) * (1 - .66 * t)[:, None] * (1 + .012 * np.sin(an * 9 + h[:, None] * .4)); q = np.stack([np.cos(an) * rr, np.broadcast_to(h[:, None], rr.shape), np.sin(an) * rr], 2).reshape(-1, 3); w = seg + 1; g = np.arange(rows)[:, None] * w + np.arange(seg); fc = np.stack([g, g + w, g + 1, g + 1, g + w, g + w + 1], -1).reshape(-1, 3); qn = normals(q, fc).reshape(rows + 1, w, 3); e = norm(qn[:, 0] + qn[:, -1]); qn[:, 0] = qn[:, -1] = e; qn = qn.reshape(-1, 3); quv = np.stack([np.broadcast_to(an / (2 * np.pi) * 7, rr.shape), np.broadcast_to(-h[:, None] / 2.5, rr.shape)], 2).reshape(-1, 2)
         ao = np.concatenate([shade(p.astype(np.float64), n, sub, 32, 4.), np.ones(len(q))]); PP = np.concatenate([p, q]).astype(np.float32); NN = np.concatenate([n, qn]).astype(np.float32); UU = np.concatenate([uv, quv]).astype(np.float32); II = np.concatenate([fi, fc + len(p)]); lods.append((PP, NN, tangents(PP, NN, UU, II), UU, 0., ao, II))
@@ -139,10 +139,10 @@ FROND = [(.080, .955, .240, .105), (.305, .765, .462, .020), (.705, .900, .845, 
 def fern():
     """A sword fern: a ring of arching fronds, each one the scan's own picture on a bent strip."""
     lods = []
-    for n, sub, curl, wide in ((17, 6, .10, 1.5), (11, 3, 0., 1.75), (7, 2, 0., 2.2)):
+    for n, sub, curl, wide in ((19, 6, .10, 1.35), (13, 3, 0., 1.5), (8, 2, 0., 2.0)):
         g = np.random.default_rng(6); b = Build()
         for i in range(n):
-            t = (i + .5) / n; a = i * 2.39996 + g.normal() * .15; e = math.radians(30 + 48 * t + g.normal() * 5); H = (.98 - .30 * t) * g.uniform(.85, 1.12); u = FROND[i % 3]; r = .05 * (1 - t); b.card(np.array([math.cos(a) * r, -.02, math.sin(a) * r]), np.array([math.cos(a) * math.cos(e), math.sin(e), math.sin(a) * math.cos(e)]), np.array([-math.sin(a), g.normal() * .15, math.cos(a)]), H * .19 * wide, H, u, sub, .30 + .34 * t, None, (0., .8), (.30, 1.), curl)
+            t = (i + .5) / n; a = i * 2.39996 + g.normal() * .15; e = math.radians(48 + 34 * t + g.normal() * 6); H = (1.10 - .22 * t) * g.uniform(.85, 1.12); u = FROND[i % 3]; r = .05 * (1 - t); b.card(np.array([math.cos(a) * r, -.02, math.sin(a) * r]), np.array([math.cos(a) * math.cos(e), math.sin(e), math.sin(a) * math.cos(e)]), np.array([-math.sin(a), g.normal() * .15, math.cos(a)]), H * .19 * wide, H, u, sub, .34 + .20 * t, None, (0., .8), (.30, 1.), curl)
         lods.append(b.out())
     save('fern', lods, cut=True)
 def arching(P):  # a dead trunk bent into a root: leaves the tree high, comes down, dives into the soil and gets thinner
