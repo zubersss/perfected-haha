@@ -5,7 +5,7 @@ let R, w, bodies = [], timer = 0, cost = [], late = 0, pool = [], hf, blocks = 1
 async function load() { globalThis.RAPIER_WASM = await (await fetch(new URL('../../lib/rapier.wasm', import.meta.url))).arrayBuffer(); R = await import('../../lib/rapier.js'); R = R.default || R; await R.init(); }
 const G = { q: null, g: null }, hAt = (x, z) => { const i = Math.min(511, Math.max(0, Math.round((x + 128) * 2))), j = Math.min(511, Math.max(0, Math.round((z + 128) * 2))); return G.q[j * 512 + i] / 65535 * G.g.range + G.g.min; };
 function world(n) {
-  if (w) w.free(); w = new R.World({ x: 0, y: -9.81, z: 0 }); w.timestep = 1 / HZ; bodies = []; const m = 128, h = new Float32Array((m + 1) ** 2); for (let i = 0; i <= m; i++) for (let j = 0; j <= m; j++) h[i * (m + 1) + j] = hAt(i * 2 - 128, j * 2 - 128);
+  if (w) w.free(); w = new R.World({ x: 0, y: -9.81, z: 0 }); w.timestep = 1 / HZ; bodies = []; const m = 256, h = new Float32Array((m + 1) ** 2); for (let i = 0; i <= m; i++) for (let j = 0; j <= m; j++) h[i * (m + 1) + j] = hAt(i - 128, j - 128); // one metre a cell: the ravine's walls are steep
   w.createCollider(R.ColliderDesc.heightfield(m, m, h, { x: 256, y: 1, z: 256 }).setFriction(.8)); sizes = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { const wall = Math.floor(i / 150), c = i % 150, col = c % 15, row = Math.floor(c / 15), z = 8 + wall * 9, x = midX(z) + (wall % 2 ? 9 : -20) + col * .92, s = [.45, .24, .3]; s.forEach((v, k) => sizes[i * 3 + k] = v * 2);
     const b = w.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(x + (row % 2) * .46, hAt(x + (row % 2) * .46, z) + .4 + row * .5, z)); w.createCollider(R.ColliderDesc.cuboid(...s).setDensity(2400).setFriction(.7), b); bodies.push(b); }

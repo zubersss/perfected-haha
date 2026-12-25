@@ -110,8 +110,8 @@ def place():
     for x, d, s, a, pch, k in [(6.0, 21.3, (1.2, 1.1, 1.1), .7, .2, 'roots'), (-4.4, 57.5, (2.6, 2., 2.4), .5, .1, 'roots'), (-10.5, 60, (2.6, 2.2, 2.4), -.4, .1, 'roots'), (12.6, 49.5, (2.2, 2., 2.2), .2, .1, 'roots'), (21, 50, (2.2, 2., 2.2), 1.2, .1, 'roots')]:
         put(k, x, float(G(x, 100 - d)) + .28 * s[1], 100 - d, qmul(yaw(a), (0, 0, math.sin(pch / 2), math.cos(pch / 2))), s, moss=.8)
     half = float(np.abs(load('log', 0)[0][:, 0]).max())
-    for x0, d0, x1, d1, th in [(-4.4, 15.1, -14.4, 21.6, 1.15), (-8.6, 14.0, -15.2, 19.6, .85), (3.4, 9.4, 14.0, 17.4, 1.2), (7.6, 15.6, 15., 19.2, 1.0), (7.4, 8.4, 15.4, 16.2, 1.05)]:  # tip, thick end at the tree, thickness
-        L_ = math.hypot(x1 - x0, d1 - d0); y0, y1 = float(G(x0, 100 - d0)), float(G(x1, 100 - d1)) - .7; a = math.atan2(d1 - d0, x1 - x0); s = L_ / 2 / half; put('log', (x0 + x1) / 2, (y0 + y1) / 2 + .02, 100 - (d0 + d1) / 2, qmul(yaw(a), (0, 0, math.sin(math.atan2(y1 - y0, L_) / 2), math.cos(math.atan2(y1 - y0, L_) / 2))), (s, th * (.6 + .4 * s), th * (.6 + .4 * s)), moss=.62)
+    for x0, d0, x1, d1, th in [(-5.0, 15.6, -12.6, 18.8, 1.75), (-8.4, 13.2, -15.4, 18.6, 1.2), (3.6, 10.3, 12.4, 14.0, 1.75), (7.6, 15.6, 15., 19.2, 1.3), (6.2, 8.6, 13.6, 13.4, 1.45)]:  # tip, thick end at the tree, thickness
+        L_ = math.hypot(x1 - x0, d1 - d0); y0, y1 = float(G(x0, 100 - d0)), float(G(x1, 100 - d1)) - .7; a = math.atan2(d1 - d0, x1 - x0); s = L_ / 2 / half; put('log', (x0 + x1) / 2, (y0 + y1) / 2 + .02, 100 - (d0 + d1) / 2, qmul(yaw(a), (0, 0, math.sin(math.atan2(y1 - y0, L_) / 2), math.cos(math.atan2(y1 - y0, L_) / 2))), (s, th * (.6 + .4 * s), th * (.6 + .4 * s)), moss=.42)
     # plants: only where the ground is green, open and not a path; thick close to the camera's ground
     def plants(k, n, lo, hi, size, need, close=1., seed=1, spread=0.):
         g2 = np.random.default_rng(seed); done = 0; f = c.fbm(256, 14, 3, seed + 40)
@@ -126,7 +126,7 @@ def place():
             if nn[1] < .62: continue
             s = size[0] + (size[1] - size[0]) * g2.random(); put(k, x, float(G(x, z)) - .03 * s, z, tilt(nn, g2.random() * 6.28, .7), s); done += 1
     plants('grass', 2600, 5, 62, (.8, 1.5), .35, 1.25, 3); plants('fern', 560, 9, 110, (.55, 1.25), .3, 1.4, 4, .35); plants('flower', 90, 6, 26, (.45, .75), .4, 1.2, 5, .2)
-    for x0, d0, rx, rd, n in [(-6.7, 8.6, 1.9, 1.7, 34), (-10.5, 11.5, 3.2, 2.4, 34), (7.3, 7.6, 1.8, 1.5, 28), (9.4, 10.6, 2.8, 1.8, 26), (-5.0, 16.2, 1.6, .9, 7), (2.3, 12.4, .5, .5, 3), (11.4, 21.5, 3., 2.4, 20), (-13.4, 17., 2., 1.4, 12), (9.6, 17.6, 2.6, 2.2, 26), (.3, 13.4, .35, .3, 3)]:  # the fern beds of the picture
+    for x0, d0, rx, rd, n in [(-6.7, 8.6, 1.9, 1.7, 34), (-10.5, 11.5, 3.2, 2.4, 34), (7.6, 7.2, 1.6, 1.0, 14), (10.4, 10.4, 1.8, 1.2, 12), (-5.0, 16.2, 1.6, .9, 7), (2.3, 12.4, .5, .5, 3), (11.4, 21.5, 3., 2.4, 20), (-13.4, 17., 2., 1.4, 12), (9.6, 17.6, 2.6, 2.2, 26), (.3, 13.4, .35, .3, 3)]:  # the fern beds of the picture
         for _ in range(n): r, a = math.sqrt(g.random()), g.random() * 6.28; x, d = x0 + math.cos(a) * r * rx, d0 + math.sin(a) * r * rd; M(0, x, 100 - d) > .05 or G(x, 100 - d) < -3 or put('fern', x, float(G(x, 100 - d)) - .03, 100 - d, tilt(nrm(x, 100 - d), g.random() * 6.28, .7), g.uniform(.8, 1.5))
     for x0, d0, rx, rd, n in [(9.4, 17.6, 3.2, 3., 90), (6.4, 15.4, 1.6, 1.2, 26)]:  # the bank below the arch
         for _ in range(n): r, a = math.sqrt(g.random()), g.random() * 6.28; x, d = x0 + math.cos(a) * r * rx, d0 + math.sin(a) * r * rd; M(0, x, 100 - d) > .05 or G(x, 100 - d) < -3 or put('grass', x, float(G(x, 100 - d)) - .03, 100 - d, tilt(nrm(x, 100 - d), g.random() * 6.28, .7), g.uniform(.8, 1.5))
