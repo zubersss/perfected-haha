@@ -87,6 +87,45 @@ def outline(name, cells=560):
     v, t_, _, _ = measure.marching_cubes(F, 0., method='lewiner'); P = np.stack([v[:, 1], -v[:, 0], v[:, 2] - n], 1); np.savez(f'{W}/tsgout/{name}.mesh.npz', v=P.astype(np.float32), f=t_.astype(np.int32)); print(name, 'outline', a.shape, 'thickness', round(float(z.max()) * 2 / cells, 3), 'triangles', len(t_))
 def outlines():
     for n in THICK: outline(n)
+def lathe(c, prof, seg=40):
+    """A closed turned body. c: axis (x, z); prof: list of (y, radius) from top to bottom, in picture pixels."""
+    q = np.asarray(prof, float); q = np.concatenate([[[q[0, 0], 0]], q, [[q[-1, 0], 0]]]) if q[0, 1] > 0 else q; a = np.linspace(0, 2 * np.pi, seg, endpoint=False); P = np.stack([c[0] + q[:, 1:2] * np.sin(a), np.repeat(q[:, :1], seg, 1), c[1] + q[:, 1:2] * np.cos(a)], 2).reshape(-1, 3); g = np.arange(len(q) - 1)[:, None] * seg + np.arange(seg); h = np.arange(len(q) - 1)[:, None] * seg + (np.arange(seg) + 1) % seg
+    return P, np.stack([g, g + seg, h, h, g + seg, h + seg], -1).reshape(-1, 3)
+def smooth(pts, n=60):
+    from scipy.interpolate import PchipInterpolator; q = np.asarray(pts, float); t = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]); return PchipInterpolator(t, q)(np.linspace(0, t[-1], n))
+def rope(pts, r, seg=10, n=28, flat=1.):
+    """A round rod or cord through points (x, y, z); r may change along it."""
+    C = smooth(pts, n); r = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, np.size(r)), np.atleast_1d(r)) if np.size(r) > 1 else np.full(n, float(np.ravel(r)[0])); r = r.copy(); D = norm(np.gradient(C, axis=0)); X = norm(np.cross(D, np.where(np.abs(D[:, 2:3]) > .9, [[0, 1., 0]], [[0, 0, 1.]]))); Y = np.cross(D, X) * flat; a = np.linspace(0, 2 * np.pi, seg, endpoint=False)
+    P = (C[:, None] + (X[:, None] * np.cos(a)[None, :, None] + Y[:, None] * np.sin(a)[None, :, None]) * r[:, None, None]).reshape(-1, 3); P = np.concatenate([P, C[:1], C[-1:]]); g = np.arange(n - 1)[:, None] * seg + np.arange(seg); h = np.arange(n - 1)[:, None] * seg + (np.arange(seg) + 1) % seg; k = np.arange(seg); e = (n - 1) * seg
+    return P, np.concatenate([np.stack([g, h, g + seg, h, h + seg, g + seg], -1).reshape(-1, 3), np.stack([np.full(seg, n * seg), (k + 1) % seg, k], 1), np.stack([np.full(seg, n * seg + 1), e + k, e + (k + 1) % seg], 1)])
+def slab(q, z, t):
+    """A flat tag: four corners in the picture, its depth and thickness."""
+    q = np.asarray(q, float); z = np.broadcast_to(z, 4); P = np.concatenate([np.c_[q, z + t], np.c_[q, z - t]]); return P, np.array([[0, 1, 2], [0, 2, 3], [6, 5, 4], [7, 6, 4], *[t_ for k in range(4) for t_ in ((k, k + 4, (k + 1) % 4), ((k + 1) % 4, k + 4, (k + 1) % 4 + 4))]])
+def gourd():
+    c = (345, 0); prof = [(126, 27), (132, 29), (140, 29), (144, 26), (152, 28), (172, 38), (195, 62), (220, 84), (250, 95), (275, 97), (300, 94), (318, 89), (324, 91), (357, 93), (364, 96), (385, 113), (410, 126), (440, 136), (475, 141), (510, 137), (545, 124), (575, 102), (598, 74), (612, 44), (617, 0)]
+    on = lambda x, y: float(np.sqrt(max(np.interp(y, [q[0] for q in prof], [q[1] for q in prof]) ** 2 - (x - c[0]) ** 2, 0))); lay = lambda pts, up=5: [(x, y, on(x, y) + up) for x, y in pts]
+    return [lathe(c, smooth(prof[:-1], 44).tolist() + [(617, 1)], 44), rope([(349, 130, 0), (350, 108, 0), (358, 86, 0), (374, 70, 0), (392, 66, 0)], [21, 17, 14, 13, 12])] + [rope([(c[0] + math.sin(a) * 95, y + 2 * math.sin(a * 2), math.cos(a) * 95) for a in np.linspace(0, 2 * np.pi, 17)], 7, 8, 40) for y in (328, 340, 352)] + [
+      rope(lay([(284, 348)] * 1 + [(262, 372), (235, 405)]) + [(209, 440, 55), (197, 480, 52), (194, 505, 50)], 7), rope([(194, 485, 50), (191, 520, 50), (190, 568, 50)], [10, 13, 15]), rope(lay([(288, 346), (301, 372), (298, 410), (281, 455)], 9), 7), rope(lay([(280, 440), (270, 480), (268, 530), (270, 570)], 12), [10, 13, 15, 18]), rope(lay([(296, 344), (330, 372), (375, 396), (412, 398), (438, 380), (445, 362)], 7), 7), rope(lay([(445, 364), (460, 385)], 9) + [(477, 408, 34)], 6), rope(lay([(280, 356), (285, 345), (293, 352)], 12), 12, 10, 8), lathe((285, 0), [(q, 1) for q in (470, 471)], 6),
+      slab([(386, 419), (438, 419), (446, 604), (392, 604)], [on(412, 419) + 16, on(412, 419) + 14, on(412, 500) + 16, on(412, 500) + 18], 2), slab([(458, 408), (486, 404), (546, 572), (524, 590)], [48, 40, 34, 40], 2), rope([(262 + 0 * k, 0, 0) for k in range(2)], 1, 4, 3) if False else disc((285, 474), on(285, 474) + 1, 38, (-.38, .12))]
+def disc(at, z, r, lean):
+    a = np.linspace(0, 2 * np.pi, 28, endpoint=False); n = norm(np.array([[lean[0], lean[1], 1.]]))[0]; x = norm(np.cross([0, 1., 0], n)[None])[0]; y = np.cross(n, x); o = np.array([at[0], at[1], z]); ring = lambda q, h: o + (x * np.cos(a)[:, None] + y * np.sin(a)[:, None]) * q + n * h; P = np.concatenate([ring(r, -14), ring(r, 3), ring(r * .8, 5), [o + n * 5]]); m = 28; k = np.arange(m); j = (k + 1) % m; return P, np.concatenate([*(np.stack([[k + b, j + b, k + b + m], [j + b, j + b + m, k + b + m]], 0).transpose(0, 2, 1).reshape(-1, 3) for b in (0, m)), np.stack([k + 2 * m, j + 2 * m, np.full(m, 3 * m)], 1)])
+def hourglass():
+    X = 355; R = 86; post = [(104, 11), (112, 11), (118, 7), (135, 9), (150, 7), (175, 8), (215, 11), (250, 12), (258, 9), (266, 9), (290, 8), (330, 11), (370, 9), (405, 8), (415, 10), (440, 11)]; out = [lathe((X, 0), [(80, 108), (84, 111), (100, 111), (104, 108)], 48), lathe((X, 0), [(104, 72), (122, 70)], 36), lathe((X, 0), smooth([(121, 50), (135, 63), (155, 69), (180, 68), (205, 56), (230, 34), (250, 14), (260, 9), (270, 12), (295, 30), (325, 54), (355, 67), (385, 70), (410, 64), (424, 54)], 40).tolist(), 36), lathe((X, 0), [(421, 60), (440, 62)], 36), lathe((X, 0), [(438, 108), (443, 111), (466, 109), (472, 96)], 48), lathe((X - 26, 60), [(470, 9), (478, 10), (486, 6), (488, 1)], 12)]
+    for x, z in ((273, 26), (329, 82), (437, -26), (381, -82)): out += [lathe((x, z), post, 12), lathe((x, z), [(72 - 11 * math.cos(t), max(11 * math.sin(t), .3)) for t in np.linspace(0, np.pi, 9)], 14)]
+    a = np.linspace(0, 2 * np.pi, 56, endpoint=False); ex = np.array([math.cos(math.radians(18)), -math.sin(math.radians(18)), 0]); ey = np.array([math.sin(math.radians(18)) * .50, math.cos(math.radians(18)) * .50, .866]); en = np.cross(ey, ex); o = np.array([355, 262, 0.]); en = en if en[1] < 0 else -en; loops = [o + (ex * np.cos(a)[:, None] + ey * np.sin(a)[:, None]) * r + en * h for r, h in ((125, 0), (155, 0), (155, -16), (125, -16))]; m = 56; k = np.arange(m); j = (k + 1) % m
+    out.append((np.concatenate(loops), np.concatenate([np.stack([[k + b * m, k + c_ * m, j + b * m], [j + b * m, k + c_ * m, j + c_ * m]], 0).transpose(0, 2, 1).reshape(-1, 3) for b, c_ in ((0, 1), (1, 2), (2, 3), (3, 0))])))
+    out += [rope([(214, 362, 0), (221, 420, 0), (240, 475, 0), (290, 512, 0), (355, 522, 0), (420, 512, 0), (468, 475, 0), (489, 420, 0), (489, 325, 0)], 9, 8, 40), rope([(489, 326, 0), (470, 316, 0), (448, 306, 0)], 8, 8, 8), rope([(192, 332, 0), (212, 388, 0)], [15, 17, 13], 10, 8), rope([(490, 366, 0), (516, 366, 0)], [12, 20, 19], 14, 8), rope([(452, 190, 0), (478, 172, 0), (512, 156, 0)], [11, 18, 10], 8, 10), lathe((X, 0), [(499, 18), (506, 20), (530, 20), (540, 27), (555, 38), (566, 50), (575, 60), (592, 62), (598, 50)], 32)]
+    return out + [rope([(X + sx * 45, 580, z * .4), (X + sx * 80, 588, z * .8), (X + sx * 98, 606, z), (X + sx * 112, 608, z * 1.1)], [13, 10, 9, 9], 8, 14) for sx, z in ((-1, 20), (1, 20))] + [rope([(X + 2, 580, 45), (X + 3, 600, 82), (X + 2, 628, 100)], [13, 12, 12], 8, 12), rope([(X, 580, -45), (X, 600, -82), (X, 628, -100)], [13, 12, 12], 8, 12)]
+def turnery():
+    """The gourd and the hourglass are turned bodies: built round their axis along the outline in the user's picture. Everything outside that outline (the shadow on the floor) leaves the picture."""
+    import trimesh; from trimesh.ray.ray_pyembree import RayMeshIntersector
+    for n, make in (('gourd', gourd), ('hourglass', hourglass)):
+        ms = []
+        for P, F in make(): q = trimesh.Trimesh(P, F, process=False); q.merge_vertices(); q.update_faces(q.nondegenerate_faces()); q.fix_normals(); ms.append(q)
+        M = trimesh.util.concatenate(ms); f = f'{W}/cut/{n}.png'; old = f'{W}/cut/{n}.old.png'; 
+        if not os.path.exists(old): os.rename(f, old)
+        a = np.asarray(Image.open(old).convert('RGBA')).copy(); k = a.shape[0] / 700; H, Wd = a.shape[:2]; u, v = np.meshgrid((np.arange(Wd) + .5) / k, (np.arange(H) + .5) / k); o = np.stack([u.ravel(), v.ravel(), np.full(u.size, 900.)], 1); hit = RayMeshIntersector(M).intersects_any(o, np.broadcast_to([0, 0, -1.], o.shape)).reshape(H, Wd); keep_ = a[..., 3] / 255 > .5; print(n, 'triangles', len(M.faces), 'shape covers', round((hit & keep_).sum() / keep_.sum(), 3), 'of the picture; empty under the shape', round((hit & ~keep_).sum() / hit.sum(), 3))
+        from scipy.ndimage import distance_transform_edt, binary_erosion; core = binary_erosion(keep_ & hit, iterations=2); iy, ix = distance_transform_edt(~core, return_indices=True)[1]; a[..., :3] = np.where((hit & ~core)[..., None], a[iy, ix, :3], a[..., :3]); a[..., 3] = np.where(hit, 255, 0); Image.fromarray(a).save(f); P = np.asarray(M.vertices) * [1, -1, 1]; np.savez(f'{W}/tsgout/{n}.mesh.npz', v=P.astype(np.float32), f=np.asarray(M.faces)[:, ::-1].astype(np.int32)); Image.fromarray(np.where(hit[..., None], a[..., :3], 90).astype(np.uint8)).save(f'{W}/shots/turn_{n}.jpg', quality=88)
 def arms():
     have = [n for n in ARMS if os.path.exists(f'{W}/tsgout/{n}.mesh.npz')]; raw = {}
     for n in have:
@@ -100,7 +139,7 @@ def worn():
     if not os.path.exists(f'{W}/tsgout/arms.flat.npz'): return print('no weapons yet')
     a = np.load(f'{W}/tsgout/arms.flat.npz'); have = [n for n in ARMS if f'{n}_P' in a]; P = m['P']; hold = m['hold']; X, Y, Z = np.eye(3); turn = lambda *q: np.linalg.multi_dot([about(ax, math.radians(d)) for ax, d in q] + [np.eye(3), np.eye(3)])
     back = lambda x, y, r=.05: float(np.percentile(P[(np.abs(P[:, 0] - x) < r) & (np.abs(P[:, 1] - y) < r), 2], 97)); flank = lambda y, sd: float(np.percentile((P[:, 0] * sd)[(np.abs(P[:, 1] - y) < .06) & (np.abs(P[:, 2]) < .12) & (np.abs(P[:, 0]) < .36)], 97))
-    place = {'staff': (turn((Z, -2.), (X, -2.)), None), 'bow': (turn((X, 6), (Z, 24)), [-.04, 1.10, max(back(-.12, 1.3), back(.05, .95)) + .055]), 'sword': (turn((X, 6), (Z, -33)), [.02, 1.13, max(back(.15, 1.35), back(-.1, .95)) + .025]), 'hourglass': (turn((X, 8),), [0, 1.38, back(0, 1.36) + .105]), 'sickle': (turn((Y, 90), (Z, 176)), [-flank(.98, -1) - .005, .86, -.03]), 'gourd': (turn((Y, 70), (Z, 4)), [flank(.98, 1) + .10, .90, -.05])}
+    place = {'staff': (turn((Z, -2.), (X, -2.)), None), 'bow': (turn((X, 6), (Z, 24)), [-.04, 1.10, max(back(-.12, 1.3), back(.05, .95)) + .055]), 'sword': (turn((X, 6), (Z, -33)), [.02, 1.13, max(back(.15, 1.35), back(-.1, .95)) + .025]), 'hourglass': (turn((X, 8),), [0, 1.38, back(0, 1.36) + .105]), 'sickle': (turn((Y, 90), (Z, 176)), [-flank(.98, -1) - .005, .86, -.03]), 'gourd': (turn((Y, 70), (Z, 4)), [flank(.98, 1) + .045, .90, -.07])}
     L = [[], [], []]
     for n in have:
         p, nn, f, u = (a[f'{n}_{k}'] for k in 'PNFU'); R, at = place[n]
@@ -120,4 +159,4 @@ def look(out, models, sides=(0, math.pi / 2, math.pi), n=560, box_=None):
         l = norm((-f * .7 + y * .6 + x * .45)[None])[0]; q[ir] = np.clip(col ** 2.2 * (.55 + 1.1 * np.clip(nn @ l, 0, 1))[:, None], 0, 1) ** (1 / 2.2); ims.append(q.reshape(n, n, 3))
     Image.fromarray((np.concatenate(ims, 1) * 255).astype(np.uint8)).save(out, quality=90)
 if __name__ == '__main__':
-    for w in sys.argv[2:]: dict(magus=magus, pose=posed, outlines=outlines, arms=arms, worn=worn)[w]()
+    for w in sys.argv[2:]: dict(magus=magus, pose=posed, outlines=outlines, turnery=turnery, arms=arms, worn=worn)[w]()

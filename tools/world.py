@@ -3,10 +3,10 @@ place -> work/world.npz (instances). light -> work/light.npz (sky and bounced li
 import sys, os, json, math; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import numpy as np; import canyon as c
 W = os.path.abspath(sys.argv[1])
 # name: picture layer, group, reach of the full and the simplified model (m), moss (0..1), sway kind
-KINDS = {'trunk': ('bark', 'Solid', (48, 130), .75), 'bridge': ('bark', 'Solid', (72, 160), .9), 'limb': ('bark', 'Solid', (45, 110), .35), 'cliffA': ('cliffA', 'Solid', (110, 220), .22), 'cliffB': ('cliffB', 'Solid', (45, 110), .42),
+KINDS = {'trunk': ('bark', 'Solid', (40, 100), .75), 'bridge': ('bark', 'Solid', (72, 160), .9), 'limb': ('bark', 'Solid', (38, 95), .35), 'cliffA': ('cliffA', 'Solid', (80, 170), .22), 'cliffB': ('cliffB', 'Solid', (34, 85), .42),
   'rockA': ('rock', 'Solid', (22, 60), .55), 'rockB': ('rock', 'Solid', (22, 60), .55), 'rockC': ('rock', 'Solid', (22, 60), .55), 'roots': ('root', 'Solid', (30, 80), .55), 'log': ('root', 'Solid', (35, 90), .6), 'arch': ('stone', 'Solid', (60, 140), .6), 'pillar': ('stone', 'Solid', (40, 90), .6), 'deck': ('path', 'Solid', (60, 140), .40),
-  'magus': ('magus', 'Solid', (25, 80), 0.), 'arms': ('weapons', 'Solid', (25, 80), 0.), 'block': ('stone', 'Solid', (40, 120), .3), 'sword': ('weapons', 'Solid', (30, 100), 0.), 'chunk': ('ground', 'Ground', (12, 90), 0.),
-  'bough': ('fir', 'Cut', (42, 105), 0.), 'fir': ('fir', 'Cut', (45, 120), 0.), 'fern': ('fern', 'Cut', (17, 45), 0.), 'grass': ('grass', 'Cut', (10, 34), 0.), 'flower': ('flower', 'Cut', (11, 34), 0.), 'ivy': ('ivy', 'Cut', (30, 90), 0.), 'lichen': ('lichen', 'Cut', (35, 100), 0.), 'fall': ('water', 'Glass', (90, 160), 0.), 'river': ('water', 'Glass', (34, 100), 0.)}
+  'magus': ('magus', 'Solid', (25, 80), 0.), 'arms': ('weapons', 'Solid', (25, 80), 0.), 'block': ('stone', 'Solid', (40, 120), .3), 'sword': ('weapons', 'Solid', (30, 100), 0.), 'chunk': ('ground', 'Ground', (8, 46), 0.),
+  'bough': ('fir', 'Cut', (42, 105), 0.), 'fir': ('fir', 'Cut', (45, 120), 0.), 'fern': ('fern', 'Cut', (15, 38), 0.), 'grass': ('grass', 'Cut', (9, 28), 0.), 'flower': ('flower', 'Cut', (11, 34), 0.), 'ivy': ('ivy', 'Cut', (30, 90), 0.), 'lichen': ('lichen', 'Cut', (35, 100), 0.), 'fall': ('water', 'Glass', (90, 160), 0.), 'river': ('water', 'Glass', (24, 60), 0.)}
 MOVING = {'block': 1200, 'sword': 1000}
 from textures import LAYERS
 def qmul(a, b): ax, ay, az, aw = a; bx, by, bz, bw = b; return (aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz)
@@ -126,8 +126,11 @@ def place():
             if nn[1] < .62: continue
             s = size[0] + (size[1] - size[0]) * g2.random(); put(k, x, float(G(x, z)) - .03 * s, z, tilt(nn, g2.random() * 6.28, .7), s); done += 1
     plants('grass', 2600, 5, 62, (.8, 1.5), .35, 1.25, 3); plants('fern', 560, 9, 110, (.55, 1.25), .3, 1.4, 4, .35); plants('flower', 90, 6, 26, (.45, .75), .4, 1.2, 5, .2)
-    for x0, d0, rx, rd, n in [(-6.7, 8.6, 1.9, 1.7, 34), (-10.5, 11.5, 3.2, 2.4, 34), (7.3, 7.6, 1.8, 1.5, 28), (9.4, 10.6, 2.8, 1.8, 26), (-5.0, 16.2, 1.6, .9, 7), (2.3, 12.4, .5, .5, 3), (11.4, 21.5, 3., 2.4, 14), (-13.4, 17., 2., 1.4, 12)]:  # the fern beds of the picture
+    for x0, d0, rx, rd, n in [(-6.7, 8.6, 1.9, 1.7, 34), (-10.5, 11.5, 3.2, 2.4, 34), (7.3, 7.6, 1.8, 1.5, 28), (9.4, 10.6, 2.8, 1.8, 26), (-5.0, 16.2, 1.6, .9, 7), (2.3, 12.4, .5, .5, 3), (11.4, 21.5, 3., 2.4, 20), (-13.4, 17., 2., 1.4, 12), (9.6, 17.6, 2.6, 2.2, 26), (.3, 13.4, .35, .3, 3)]:  # the fern beds of the picture
         for _ in range(n): r, a = math.sqrt(g.random()), g.random() * 6.28; x, d = x0 + math.cos(a) * r * rx, d0 + math.sin(a) * r * rd; M(0, x, 100 - d) > .05 or G(x, 100 - d) < -3 or put('fern', x, float(G(x, 100 - d)) - .03, 100 - d, tilt(nrm(x, 100 - d), g.random() * 6.28, .7), g.uniform(.8, 1.5))
+    for x0, d0, rx, rd, n in [(9.4, 17.6, 3.2, 3., 90), (6.4, 15.4, 1.6, 1.2, 26)]:  # the bank below the arch
+        for _ in range(n): r, a = math.sqrt(g.random()), g.random() * 6.28; x, d = x0 + math.cos(a) * r * rx, d0 + math.sin(a) * r * rd; M(0, x, 100 - d) > .05 or G(x, 100 - d) < -3 or put('grass', x, float(G(x, 100 - d)) - .03, 100 - d, tilt(nrm(x, 100 - d), g.random() * 6.28, .7), g.uniform(.8, 1.5))
+    for x, d, s in ((.25, 13.7, .42), (-.35, 12.9, .24), (-2.2, 15.9, .4)): put('rockC', x, float(G(x, 100 - d)) + .1 * s, 100 - d, tilt(nrm(x, 100 - d), x * 5, .6), s, moss=.5)  # stones where the bridge meets the bank
     for f in c.FALLS: put('fall', f['x'], f['foot'] - 1, 100 - f['d'], yaw(f['yaw']), (f['w'], f['top'] - f['foot'] + 1, 4. if f['top'] > 20 else 2.4))
     for j in range(16):
         for i in range(16): x, z = i * 16 - 128, j * 16 - 128; sub = h[j * 32:j * 32 + 33, i * 32:i * 32 + 33]; mid, half = float(sub.max() + sub.min()) / 2, float(sub.max() - sub.min()) / 2; big = max(16., math.hypot(11.4, half + 2) / 1.05); put('chunk', x, mid, z, (0, 0, 0, 1), (16, big, 16)); wet = m[j * 32:j * 32 + 32, i * 32:i * 32 + 32, 2].max() > .3; put('river', x, mid, z, (0, 0, 0, 1), (16, big, 16)) if wet else None

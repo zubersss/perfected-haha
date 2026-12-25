@@ -62,7 +62,7 @@ def normals_split(P, I):  # smooth across picture seams
     return norm(N)[inv].astype(np.float32)
 # ---------- shapes from the user's pictures
 def shape(name, turn=0.):
-    z = np.load(f'{W}/tsgout/{name}.mesh.npz'); P = z['v'].astype(np.float64); F = z['f']; import trimesh; m = trimesh.Trimesh(P, F, process=True); parts = m.split(only_watertight=False); m = max(parts, key=lambda q: len(q.faces)) if len(parts) > 1 and name not in ('hourglass', 'staff', 'bow') else m
+    z = np.load(f'{W}/tsgout/{name}.mesh.npz'); P = z['v'].astype(np.float64); F = z['f']; import trimesh; m = trimesh.Trimesh(P, F, process=True); parts = m.split(only_watertight=False); m = max(parts, key=lambda q: len(q.faces)) if len(parts) > 1 and name not in ('hourglass', 'gourd', 'staff', 'bow') else m
     P, F = np.asarray(m.vertices), np.asarray(m.faces); fn = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]]); vol = (P[F[:, 0]] * fn).sum() / 6; F = F if vol > 0 else F[:, ::-1]; c, s = math.cos(turn), math.sin(turn); return P @ np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]).T, F
 def simplify(P, F, n):
     import fast_simplification as fs
@@ -77,7 +77,7 @@ def trunk(name, turn=0., grow=24.):
     P = (P - c - [0, y0, 0]) / r0 - [0, .95, 0]; y0 += .95 * r0; rho = np.hypot(P[:, 0], P[:, 2]); t = np.clip((rho - 1.35) / 1.35, 0, 1); t = t * (0 if name == 'bridge' else 1) + (t * ((P[:, 0] > -1.) | (np.abs(P[:, 2]) > 1.9)) if name == 'bridge' else 0); P[:, 1] = np.where(P[:, 1] > 0, P[:, 1] * (1 - .92 * t * t * (3 - 2 * t)), P[:, 1]); P[:, 1] -= 0 if name == 'bridge' else .55 * np.clip((rho - 1.8) / 1.5, 0, 1) ** 2;  # the lumpy root ends lie under the ground and dive into it
     N = normals(P, F); yc = (yc - y0) / r0; ang = np.linspace(0, 2 * np.pi, 257); L = (loops - c) / r0; la, lr = np.arctan2(L[:, 2], L[:, 0]), np.hypot(L[:, 0], L[:, 2]); o = np.argsort(la); prof = np.interp((ang + np.pi) % (2 * np.pi) - np.pi, np.concatenate([la[o] - 2 * np.pi, la[o], la[o] + 2 * np.pi]), np.tile(lr[o], 3))
     print(name, 'height of base', round(yc, 2), 'widest', round(np.hypot(P[:, 0], P[:, 2]).max(), 2), 'profile', prof.min().round(2), prof.max().round(2)); lods = []; sub = simplify(P, F, 9000); keep = P[:, 1] < yc + .02
-    for tri, seg, rows in ((17000, 64, 26), (6000, 32, 14), (1900, 14, 8)):
+    for tri, seg, rows in ((17000, 64, 26), (5000, 28, 12), (1250, 12, 7)):
         p, f = simplify(P, F, tri); inside = (p[f][..., 1] < yc + .03).all(1); low = min(p[f][~inside][..., 1].min(), yc) if (~inside).any() else yc; f = f[inside]; used, inv = np.unique(f, return_inverse=True); p = p[used]; f = inv.reshape(-1, 3); n = borrow(p, P, N)
         a = np.arctan2(p[:, 2], p[:, 0]); r = np.hypot(p[:, 0], p[:, 2]); v = -(p[:, 1] - .8 * np.maximum(r - 1, 0)) ; # cut triangles that cross the back seam so the bark does not smear
         ta = a[f]; cross = (ta.max(1) - ta.min(1)) > np.pi; base = len(p); fi = f.copy(); extra = {}; add = []
@@ -217,8 +217,8 @@ def block():  # a cut stone from the ruins: only for the speed test's 1,200 loos
     save('block', lods)
 R1 = 'rock_moss_set_01_rock0'
 PARTS = dict(trunk=lambda: trunk('trunk'), bridge=lambda: trunk('bridge'), bough=bough, fir=fir, sheet=sheet, grid=grid,
-  cliffA=lambda: save('cliffA', scan('coastal_cliff_02', [('coastal_cliff_02_LOD0', (0, 0, 0), 0, 1)], (.0066, .0026, .0009))), cliffB=lambda: save('cliffB', scan('namaqualand_cliff_02', [('drone_rock_02_LOD0', (0, 0, 0), 0, 1)], (.0165, .0066, .0022))),
-  rockA=lambda: save('rockA', scan('rock_moss_set_01', [(R1 + '4', (0, 0, 0), 0, .5)], (.075, .026, .008))), rockB=lambda: save('rockB', scan('rock_moss_set_01', [(R1 + '2', (0, 0, 0), 0, .4)], (.075, .026, .008))), rockC=lambda: save('rockC', scan('rock_moss_set_01', [(R1 + '5', (0, 0, 0), 0, .4)], (.055, .019, .006))),
+  cliffA=lambda: save('cliffA', scan('coastal_cliff_02', [('coastal_cliff_02_LOD0', (0, 0, 0), 0, 1)], (.0066, .0026, .0009))), cliffB=lambda: save('cliffB', scan('namaqualand_cliff_02', [('drone_rock_02_LOD0', (0, 0, 0), 0, 1)], (.0150, .0052, .0018))),
+  rockA=lambda: save('rockA', scan('rock_moss_set_01', [(R1 + '4', (0, 0, 0), 0, .5)], (.070, .020, .005))), rockB=lambda: save('rockB', scan('rock_moss_set_01', [(R1 + '2', (0, 0, 0), 0, .4)], (.070, .020, .005))), rockC=lambda: save('rockC', scan('rock_moss_set_01', [(R1 + '5', (0, 0, 0), 0, .4)], (.050, .015, .004))),
   roots=lambda: save('roots', scan('root_cluster_01', [('root_cluster_01', (0, 0, 0), 0, 1)], (.015, .005, .0014)), open=True), log=lambda: save('log', scan('dead_tree_trunk_02', [('dead_tree_trunk_02', (0, 0, 0), 0, 1)], (.022, .008, .0026), warp=arching), open=True),
   fern=fern,
   grass=grass, block=block,
